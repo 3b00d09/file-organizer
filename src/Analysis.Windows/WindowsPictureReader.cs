@@ -21,7 +21,7 @@ public sealed class WindowsPictureReader : IPictureReader
     public static WindowsPictureReader? TryCreate() =>
         OcrEngine.TryCreateFromUserProfileLanguages() is null ? null : new();
 
-    /// <summary>False if the picture model is missing, so pictures are only sorted by their text and type.</summary>
+    /// <summary>False if the picture model is missing or can't start, so pictures are only sorted by their text and type.</summary>
     public static bool CanRecognize => PictureModel.TryGet() is not null;
 
     public PictureContents? ReadPicture(Stream picture) => OrNull(async () =>

@@ -58,9 +58,9 @@ public sealed partial class HomeViewModel : ObservableObject
         }
     }
 
-    /// <summary>Shown only when the picture model is missing.</summary>
+    /// <summary>Shown only when the picture model is missing or can't start on this PC.</summary>
     public string? PictureNote { get; } = WindowsPictureReader.CanRecognize
-        ? null : "The picture model isn't installed, so pictures are only sorted by their text and type.";
+        ? null : "Recognizing pictures isn't available on this PC, so they are only sorted by their text and type.";
 
     [RelayCommand]
     private async Task ChangeFolder()
