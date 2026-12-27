@@ -4,6 +4,14 @@ A desktop app that sorts a messy folder by what its files contain, not just thei
 
 **Status:** early. The app can sort the loose files in a folder and undo it. The name is a placeholder.
 
+## Download
+
+Get `FileOrganizer.exe` from the [latest release](https://github.com/3b00d09/file-organizer/releases/latest) and open it. It needs 64-bit Windows 10 (1809) or later, and nothing else has to be installed.
+
+The app isn't signed yet, so Windows may warn about it the first time. Choose **More info**, then **Run anyway**.
+
+To build that file yourself, run `powershell -ExecutionPolicy Bypass -File tools/publish.ps1`.
+
 ## Main ideas
 
 - **Local only.** No cloud AI, uploads, accounts, or telemetry.

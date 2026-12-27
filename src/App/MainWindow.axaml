@@ -3,7 +3,7 @@
         xmlns:vm="using:FileOrganizer.App.ViewModels"
         x:Class="FileOrganizer.App.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="File Organizer" Width="720" Height="620" MinWidth="520" MinHeight="460"
+        Title="File Organizer" Icon="/app.ico" Width="720" Height="620" MinWidth="520" MinHeight="460"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource Page}" Foreground="{DynamicResource Ink}">
   <Window.DataTemplates>
