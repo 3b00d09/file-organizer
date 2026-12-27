@@ -42,11 +42,12 @@ public sealed partial class CourseCatalog
 
             var nameCodes = Codes(name).ToHashSet();
             namedByFile.UnionWith(nameCodes);
-            foreach (var code in Codes(file.Text).Concat(nameCodes).Distinct())
+            var text = file.FromPicture ? "" : file.Text; // one misread digit would invent a course
+            foreach (var code in Codes(text).Concat(nameCodes).Distinct())
                 filesWithCode[code] = filesWithCode.GetValueOrDefault(code) + 1;
 
             CollectLabels(name, 5, labelVotes);
-            CollectLabels(file.Text, 1, labelVotes);
+            CollectLabels(text, 1, labelVotes);
         }
 
         var courses = filesWithCode

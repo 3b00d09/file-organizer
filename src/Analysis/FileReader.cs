@@ -18,13 +18,15 @@ public static partial class FileReader
         || ((int)file.Attributes & 0x400000) != 0 // online-only: reading it would start a download
         || file.Extension.ToLowerInvariant() is ".lnk" or ".url" or ".crdownload" or ".part" or ".partial" or ".tmp" or ".download";
 
-    public static FileFacts Read(string path)
+    /// <param name="path">The file to read.</param>
+    /// <param name="pictures">Reads text in pictures and scans, or null to skip that.</param>
+    public static FileFacts Read(string path, IPictureReader? pictures = null)
     {
         var name = Path.GetFileName(path);
         try
         {
             // A damaged file can make a parser hang, so stop waiting after a while and report it.
-            var work = Task.Run(() => ReadCore(path, name));
+            var work = Task.Run(() => ReadCore(path, name, pictures));
             return work.Wait(TimeLimit) ? work.Result : Failed(name, "took too long to read");
         }
         catch (AggregateException e)
@@ -40,7 +42,7 @@ public static partial class FileReader
 
     private static FileFacts Failed(string name, string problem) => new(name, FileKind.Unknown) { Problem = problem };
 
-    private static FileFacts ReadCore(string path, string name)
+    private static FileFacts ReadCore(string path, string name, IPictureReader? pictures)
     {
         var extension = Path.GetExtension(name).ToLowerInvariant();
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -56,9 +58,20 @@ public static partial class FileReader
         {
             if (stream.Length > MaxDocumentBytes) return Failed(name, "too large to read");
             var text = extract(stream);
+            string? problem = null;
+            var scanned = false;
+            if (IsTooShort(text) && extension == ".pdf" && pictures is not null)
+            {
+                stream.Position = 0;
+                var words = pictures.ReadScannedPdf(stream);
+                if (words is null) problem = "it looks like a scan that couldn't be read";
+                text = words ?? text;
+                scanned = true;
+            }
             return new(name, FileKind.Document, text)
             {
-                Problem = text.Count(char.IsLetterOrDigit) < 20 ? "no readable text, possibly a scan" : null,
+                FromPicture = scanned,
+                Problem = problem ?? (IsTooShort(text) ? "no readable text, possibly a scan" : null),
             };
         }
 
@@ -79,12 +92,18 @@ public static partial class FileReader
             case ".rar" or ".7z" or ".tar" or ".gz": return new(name, FileKind.Archive);
             case ".mp4" or ".mov" or ".mkv" or ".avi" or ".webm": return new(name, FileKind.Video);
             case ".mp3" or ".flac" or ".wav" or ".m4a" or ".ogg": return new(name, FileKind.Audio);
-            case ".jpg" or ".jpeg" or ".png" or ".heic" or ".webp" or ".gif": return new(name, ImageKind(name));
+            case ".jpg" or ".jpeg" or ".png" or ".heic" or ".webp" or ".gif": 
+                if (stream.Length > MaxDocumentBytes) return Failed(name, "too large to read");
+                if (pictures is null) return new(name, ImageKind(name));
+                var seen = pictures.ReadPicture(stream);
+                return new(name, ImageKind(name), seen?.Text ?? "") { FromPicture = true, Guess = PictureClues.Check(seen?.Guess, seen?.Look, seen?.Text ?? ""), Look = seen?.Look, Layout = seen?.Layout, Problem = seen is null ? "the picture couldn't be read" : null };
             case ".glb" or ".gltf" or ".stl" or ".obj" or ".fbx" or ".3mf": return new(name, FileKind.Model3D);
             case ".ttf" or ".otf" or ".woff" or ".woff2": return new(name, FileKind.Font);
             default: return new(name, FileKind.Unknown) { Problem = "unknown file type" };
         }
     }
+
+    private static bool IsTooShort(string text) => text.Count(char.IsLetterOrDigit) < 20;
 
     private static FileKind ImageKind(string name) =>
         ScreenshotName().IsMatch(name) ? FileKind.Screenshot

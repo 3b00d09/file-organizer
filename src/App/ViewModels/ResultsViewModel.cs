@@ -78,6 +78,7 @@ public sealed partial class ResultsViewModel : ObservableObject
         [
             Group("Couldn't be moved", problems.Select(p => new ResultRow(Path.GetFileName(p.Path), Sentence(p.Reason)))),
             Group("Needs review", plan.Items.Where(i => i.Outcome is Outcome.Unsure or Outcome.Unreadable).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
+            Group("Already in the right place", plan.Items.Where(i => i.Outcome == Outcome.Settled).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
             Group("Passwords and keys, not moved", plan.Items.Where(i => i.Outcome == Outcome.Private).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
         ];
         return groups.Where(g => g.Rows.Count > 0);

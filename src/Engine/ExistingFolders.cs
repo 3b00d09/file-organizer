@@ -21,7 +21,7 @@ internal static class ExistingFolders
             var path = Path.Combine([root, .. folder]);
             if (!topics.TryGetValue(path, out var found)) topics[path] = found = Topics(path, sorter, stop);
             return found;
-        });
+        }, Path.GetFileName(root));
     }
 
     /// <summary>Folders that may receive files, as names below the root.</summary>

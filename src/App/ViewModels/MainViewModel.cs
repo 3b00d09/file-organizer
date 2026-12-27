@@ -1,6 +1,7 @@
 using System.Data.Common;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FileOrganizer.Analysis.Windows;
 using FileOrganizer.Engine;
 using FileOrganizer.Platform;
 using FileOrganizer.Storage;
@@ -103,7 +104,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public Task Preview(string folder, Mode mode) => Work(async (working, stop) =>
     {
-        var plan = await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), working.Reading, stop), stop);
+        var plan = await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate(), working.Reading, stop), stop);
         return ResultsViewModel.ForPreview(this, plan);
     });
 
@@ -113,7 +114,7 @@ public sealed partial class MainViewModel : ObservableObject
     public Task Organize(string folder, Mode mode, Plan? ready = null) => Work(async (working, stop) =>
     {
         AppData.CheckSafeToOrganize(folder);
-        var plan = ready ?? await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), working.Reading, stop), stop);
+        var plan = ready ?? await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate(), working.Reading, stop), stop);
         working.StartMoving();
         return await WithHistory((history, organizer) =>
         {

@@ -5,7 +5,14 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" Version="1.32.0" />
     <PackageReference Include="PdfPig" Version="0.1.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="picture-labels.bin" LogicalName="picture-labels.bin" />
+    <!-- Downloaded by tools/get-model.ps1. Too large for Git, and the app works without it. -->
+    <None Include="..\..\models\siglip2-vision.onnx" Link="models\siglip2-vision.onnx" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\..\models\siglip2-vision.onnx')" />
   </ItemGroup>
 
   <PropertyGroup>

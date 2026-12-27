@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using FileOrganizer.Analysis.Windows;
 using FileOrganizer.Engine;
 
 namespace FileOrganizer.App.ViewModels;
@@ -56,6 +57,10 @@ public sealed partial class HomeViewModel : ObservableObject
             Error = e.Message;
         }
     }
+
+    /// <summary>Shown only when the picture model is missing.</summary>
+    public string? PictureNote { get; } = WindowsPictureReader.CanRecognize
+        ? null : "The picture model isn't installed, so pictures are only sorted by their text and type.";
 
     [RelayCommand]
     private async Task ChangeFolder()

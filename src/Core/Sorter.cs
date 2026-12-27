@@ -1,6 +1,7 @@
 namespace FileOrganizer.Core;
 
-public enum Outcome { Sorted, Unsure, Private, Unreadable }
+/// <summary>Settled means the chosen folder is already the right place for the file.</summary>
+public enum Outcome { Sorted, Settled, Unsure, Private, Unreadable }
 
 public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IReadOnlyList<int> Scores)
 {
@@ -15,6 +16,9 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
     /// <summary>A folder the user made for something specific that this file fits, or null. It wins when it is sure enough.</summary>
     public FolderMatch? OwnFolder { get; init; }
 
+    /// <summary>A general group to use if nothing more specific than Screenshots is sure enough, or null.</summary>
+    public FolderMatch? Fallback { get; init; }
+
     /// <summary>
     /// Picks the deepest folder where it and all its parents reach the threshold, with that folder's score.
     /// Files left alone get the score of their best top-level match.
@@ -25,6 +29,7 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
         if (KeepInPlace) return (Outcome.Private, [], topScore);
         if (OwnFolder is { } own && own.Score >= threshold) return (Outcome.Sorted, own.Path, own.Score);
         var depth = Scores.TakeWhile(s => s >= threshold).Count();
+        if (Path is ["Screenshots", ..] && depth <= 1 && Fallback is { } general && general.Score >= threshold) return (Outcome.Sorted, general.Path, general.Score);
         if (depth > 0) return (Outcome.Sorted, Path.Take(depth).ToList(), Scores[depth - 1]);
         return (File.Problem is null ? Outcome.Unsure : Outcome.Unreadable, [], topScore);
     }
@@ -34,6 +39,7 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
 public sealed class Sorter(CourseCatalog courses)
 {
     private const int CertainType = 95;
+    private const string Screenshots = "Screenshots";
 
     /// <summary>Enough for Balanced. Conservative leaves ID documents alone, since a name alone is not proof.</summary>
     private const int IdScore = 85;
@@ -46,10 +52,16 @@ public sealed class Sorter(CourseCatalog courses)
         public string Name => name;
         public Evidence Own => own;
         public List<Node> Children { get; } = [];
+
+        /// <summary>How much more its evidence counts when choosing between folders that share a parent.</summary>
+        public double Focus { get; init; } = 1;
         public double Total => own.Strength + Children.Sum(c => c.Total);
         public IEnumerable<string> AllReasons =>
             own.Reasons.Concat(Children.OrderByDescending(c => c.Total).SelectMany(c => c.AllReasons));
     }
+
+    /// <summary>In a file that is clearly study material, one clear word such as "maths" is enough to name the subject.</summary>
+    private const double SubjectFocus = 2.2;
 
     /// <summary>A file with weak evidence of its own scores at most this when it follows its set.</summary>
     private const int FollowerLimit = 85;
@@ -109,7 +121,8 @@ public sealed class Sorter(CourseCatalog courses)
                 };
             }
         }
-        return results;
+        SimilarPictures.Apply(results);
+        return results.Select(s => s.Sensitive is null ? s with { Fallback = PlainGroups.Find(s.File) } : s).ToList();
     }
 
     /// <summary>The subject for study material, otherwise the top folder. Null if there is no good match.</summary>
@@ -137,8 +150,9 @@ public sealed class Sorter(CourseCatalog courses)
             FileKind.Program => ByType(file, "Setups", "it's a program, but not clearly an installer", 70),
             FileKind.Code => ByType(file, "Programming", $"it's {file.Language} code", child: file.Language),
             FileKind.Archive => TopicOrType(file, "Zips", "it's an archive"),
-            FileKind.Screenshot => TopicOrType(file, "Screenshots", "it's a screenshot"),
-            FileKind.Photo => ByType(file, "Photos", "it's a camera photo"),
+            FileKind.Screenshot => FromLook(file, FromScreen(file, TopicOrType(file, Screenshots, "it's a screenshot"))),
+            FileKind.Image => FromLook(file, FromScreen(file, ByTopic(file))),
+            FileKind.Photo => FromLook(file, TopicOrType(file, "Photos", "it's a camera photo")),
             FileKind.Video => TopicOrType(file, "Videos", "it's a video"),
             FileKind.Audio => ByType(file, "Music", "it's an audio file"),
             FileKind.Model3D => ByType(file, "3D Models", "it's a 3D model"),
@@ -166,6 +180,43 @@ public sealed class Sorter(CourseCatalog courses)
             : ByType(file, folder, reason) with { NextBest = topic.Path.FirstOrDefault() };
     }
 
+    // Finds the app or site a picture was taken from. A subject wins only if it is clearer.
+    private static Suggestion FromScreen(FileFacts file, Suggestion other)
+    {
+        var layouts = ScreenLayouts.Find(file.Text).ToDictionary(l => l.Screen, l => l.Reason);
+        Evidence Look(Category screen)
+        {
+            var words = Evidence.Of(file with { Name = "" }, screen.Terms);
+            return layouts.TryGetValue(screen.Name, out var reason)
+                ? new(words.Strength + ScreenLayouts.Weight, [reason, .. words.Reasons])
+                : words;
+        }
+        var ranked = Categories.Screens.Select(c => (c.Name, Seen: Look(c)))
+            .Where(c => c.Seen.Strength > 0).OrderByDescending(c => c.Seen.Strength).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
+        if (ranked.Count == 0) return other;
+
+        var (name, seen) = ranked[0];
+        var score = Score(seen.Strength, ranked.Count > 1 ? ranked[1].Seen.Strength : 0);
+        if (seen.Reasons.Count < 2 && !layouts.ContainsKey(name)) score = Math.Min(score, SingleClueLimit); // the name could just be on a browser tab
+        var isType = other.Path is [Screenshots, ..];
+        if (score < 65 || (!isType && other.Scores.Count > 0 && other.Scores[0] >= score)) return other;
+        return new(file, [Screenshots, name], [file.Kind == FileKind.Screenshot ? CertainType : score, score])
+        {
+            Reasons = seen.Reasons.Take(4).ToList(),
+            NextBest = isType ? ranked.ElementAtOrDefault(1).Name : other.Path.FirstOrDefault(),
+        };
+    }
+
+    // Uses what a picture shows, unless its text already says something at least as clear.
+    private static Suggestion FromLook(FileFacts file, Suggestion other)
+    {
+        if (file.Guess is not { } guess || guess.Folder(file.Kind) is not { } folder) return other;
+        var onlyType = other.Path is [Screenshots] or ["Photos"];
+        if (!onlyType && other.Scores.Count > 0 && other.Scores[^1] >= Math.Min(guess.Score, 80)) return other;
+        var first = file.Kind == FileKind.Image ? guess.Score : CertainType;
+        return new(file, folder, folder.Count == 1 ? [first] : [first, guess.Score]) { Reasons = [guess.Reason], NextBest = other.Path.LastOrDefault() };
+    }
+
     private Suggestion ByTopic(FileFacts file)
     {
         var level = TopLevel(file).Where(n => n.Total > 0).ToList();
@@ -175,9 +226,9 @@ public sealed class Sorter(CourseCatalog courses)
 
         while (level.Count > 0)
         {
-            var ranked = level.OrderByDescending(n => n.Total).ThenBy(n => n.Name, StringComparer.Ordinal).ToList();
+            var ranked = level.OrderByDescending(n => n.Total * n.Focus).ThenBy(n => n.Name, StringComparer.Ordinal).ToList();
             var best = ranked[0];
-            var score = Score(best.Total, ranked.Count > 1 ? ranked[1].Total : 0);
+            var score = Score(best.Total * best.Focus, ranked.Count > 1 ? ranked[1].Total * ranked[1].Focus : 0);
             if (path.Count == 0 && best.AllReasons.Distinct().Count() < 2) score = Math.Min(score, SingleClueLimit);
             path.Add(best.Name);
             scores.Add(scores.Count > 0 ? Math.Min(scores[^1], score) : score);
@@ -212,7 +263,9 @@ public sealed class Sorter(CourseCatalog courses)
 
         // A subject isn't a rival of a course in that subject, so a clear course replaces both subjects.
         // One passing mention of a course isn't clear, but it does suggest study material.
-        var clearCourse = university.Children.Any(c => c.Total >= 6.5);
+        // If several courses are mentioned equally, none of them is clear, but their subject still can be.
+        var ranked = university.Children.Select(c => c.Total).OrderDescending().Take(2).ToList();
+        var clearCourse = ranked.Count > 0 && ranked[0] >= 6.5 && Score(ranked[0], ranked.ElementAtOrDefault(1)) >= 80;
         var mentionsCourse = university.Children.Any(c => c.Total >= 4);
         if (clearCourse)
         {
@@ -225,6 +278,8 @@ public sealed class Sorter(CourseCatalog courses)
         }
         else if (mentionsCourse || university.Own.Strength >= 4)
         {
+            maths = AsSubject(maths, MathsClues(file));
+            programming = AsSubject(programming, Evidence.None);
             if (maths.Total + programming.Total > 0) university.Children.Clear();
             university.Children.AddRange([maths, programming]);
             yield return university;
@@ -237,6 +292,28 @@ public sealed class Sorter(CourseCatalog courses)
             yield return education;
             yield return programming;
         }
+    }
+
+    private static Node AsSubject(Node subject, Evidence extra) =>
+        new(subject.Name, new(subject.Total + extra.Strength, [.. subject.AllReasons, .. extra.Reasons])) { Focus = SubjectFocus };
+
+    // Signs that only mean maths in a file that is already known to be study material.
+    private static Evidence MathsClues(FileFacts file)
+    {
+        double strength = 0;
+        List<string> reasons = [];
+        var code = CourseCatalog.Codes(CourseCatalog.CleanName(file.Name) + " " + file.Text).FirstOrDefault(c => c.StartsWith("MATH", StringComparison.Ordinal));
+        if (code is not null)
+        {
+            strength += 4;
+            reasons.Add($"it mentions the maths course {code}");
+        }
+        if (file.Guess is { Label: "Maths", Certainty: >= 0.5 } guess)
+        {
+            strength += 3;
+            reasons.Add(guess.Reason);
+        }
+        return new(strength, reasons);
     }
 
     private static Node Build(FileFacts file, Category category)
