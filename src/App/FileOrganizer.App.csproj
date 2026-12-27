@@ -11,9 +11,15 @@
     <AssemblyTitle>File Organizer</AssemblyTitle>
     <Product>File Organizer</Product>
     <Company>File Organizer</Company>
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
+
+  <!-- Set by tools/publish.ps1. The picture model needs these Microsoft files, and not every PC has them. -->
+  <ItemGroup Condition="'$(VcRuntimeFolder)' != ''">
+    <Content Include="$(VcRuntimeFolder)\msvcp140.dll;$(VcRuntimeFolder)\msvcp140_1.dll;$(VcRuntimeFolder)\vcruntime140.dll;$(VcRuntimeFolder)\vcruntime140_1.dll"
+             Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
 
   <ItemGroup>
     <AvaloniaResource Include="app.ico" />
