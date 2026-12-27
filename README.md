@@ -1,0 +1,50 @@
+# File Organizer
+
+A desktop app that sorts a messy folder by what its files contain, not just their names or types. Pick a folder, choose how cautious to be, and click **Organize**. Everything runs on your own machine, and any move can be undone.
+
+**Status:** early. A command-line version can sort the loose files in a folder and undo it. There is no app window yet. The name is a placeholder.
+
+## Main ideas
+
+- **Local only.** No cloud AI, uploads, accounts, or telemetry.
+- **Light enough for ordinary laptops.** It must work without a dedicated GPU.
+- **Automatic, but reversible.** No approval for each move, with undo for one file, a folder, or a whole run.
+- **Cautious by design.** Files it isn't sure about stay where they are.
+
+Windows comes first, with Mac planned for later.
+
+## Try it
+
+Needs the .NET 10 SDK. It only sorts loose files, and never touches what is already inside folders.
+
+See the plan without moving anything:
+
+```powershell
+dotnet run --project src/Cli -- preview "$HOME\Downloads"
+```
+
+Move the files:
+
+```powershell
+dotnet run --project src/Cli -- organize "$HOME\Downloads"
+```
+
+Put them all back:
+
+```powershell
+dotnet run --project src/Cli -- undo
+```
+
+- `--mode conservative`, `balanced` (default), or `aggressive` works with `preview` and `organize`.
+- `--csv local-data/report.csv` saves a preview as a new sheet. Keep reports in `local-data/`, which Git ignores.
+- `history` lists past runs, and `undo 3` reverses run 3.
+- The undo history is in `.file-organizer` in your user folder. Deleting it removes the ability to undo.
+- Undo is not a backup. Files edited after they were moved are left where they are.
+
+## Planned stack
+
+C# on .NET 10, Avalonia for the interface, SQLite for history and cache, and ONNX Runtime for local AI models.
+
+## Docs
+
+- [Spec](docs/spec.md)
