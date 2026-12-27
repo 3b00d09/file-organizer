@@ -14,6 +14,7 @@ public sealed partial class WorkingViewModel : ObservableObject
         {
             if (IsMoving || IsStopping) return;
             Total = Math.Max(1, p.Total);
+            if (p.Done < Done) return; // files are read side by side, so reports can arrive out of order
             Done = p.Done;
             Title = $"Reading {p.Total:N0} files";
             Detail = $"{p.Done:N0} of {p.Total:N0}. Nothing has moved yet.";

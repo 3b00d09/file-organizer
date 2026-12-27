@@ -69,8 +69,11 @@ Use the subject if there is a clear one. Otherwise sort by type.
 | Zips and other archives | Look at the file names inside without extracting. Use the subject if it is obvious, otherwise `Zips` |
 | Music | `Music`, by artist if the tags are good |
 | Videos | `Videos`, or a subject if the name makes it clear |
-| Screenshots | A subject if the text in them makes it clear, otherwise `Screenshots` |
-| Photos | `Photos` |
+| Screenshots | A subject if the text in them makes it clear. Otherwise the app or site they show, such as `Screenshots / Twitter`, or just `Screenshots` |
+| Pictures without clear text | What the picture model sees, such as `Screenshots / Games`, `Photos / Food`, or `Wallpapers` |
+| Screenshots of nothing more specific | `Text` or `Short Text` if they are mostly text, `Web Pages`, or `Blank or Tiny`, all inside `Screenshots` |
+| Photos | A subject if the text in them makes it clear, such as a receipt, otherwise `Photos` |
+| Scanned PDFs | Sorted by the text on their first 4 pages |
 | Unreadable documents and unknown types | Left alone and listed under **Needs review** |
 
 **(proposed)** A confirmed file type counts as certain, so type rules apply at every caution setting. The app checks the file itself, not just its extension.
@@ -95,6 +98,20 @@ They come from three sources, in this order of preference:
 
 New folders go at most 3 levels below the chosen folder by default.
 
+### Looking at pictures
+
+A picture's text is read first, and clear text always wins. The picture model only fills the gaps. It compares the picture with the descriptions in `picture-labels.txt`. Some of those describe things that get no folder, such as a plain web page, so that ordinary screenshots aren't forced into one that doesn't fit.
+
+Its answer is a guess, so it needs to be at least 60% sure for Balanced and 90% for Conservative. These limits are starting points. The app works without the model, using text and type only.
+
+Code and maths look much like any other text to the model, so the picture's text has to back up those two.
+
+Pictures it is still unsure about are compared with the ones it is sure about. If at least 3 of the 5 most similar pictures share a folder, the unsure one goes there too. This is only enough for Balanced and Aggressive. Pictures placed this way are never used as examples, so a mistake can't spread. It only applies to folders that depend on looks, never to ones like Finance.
+
+Screenshots that still have no group go by plain facts instead of the model: how much of the picture is text, web addresses and menus in it, its size, and whether it is one plain colour. This is also only for Balanced and Aggressive. The model is not used for web pages, file lists, or settings windows, because it was mostly wrong about them in testing.
+
+After changing `picture-labels.txt`, run `tools/MakeLabels` to update the numbers made from it.
+
 ### Using existing folders
 
 Existing folders come before new ones. This works by name for now, in two ways:
@@ -109,6 +126,8 @@ A folder is not used if:
 - its name is too common to mean much, such as `Final` or `Work`
 - two folders fit equally well
 - the files already in it are clearly about something else, unless the name is an exact match or a clear one
+
+If the chosen folder is itself the right place, such as a screenshot in a folder called `Screenshots`, the file stays where it is or goes into a subfolder there.
 
 In a folder for something specific, `Invoices` holds only that thing's invoices, so it is not used for others.
 
@@ -175,8 +194,9 @@ Undo is not a backup. It cannot bring back deleted files or older versions of ed
 | History, settings, cache | SQLite | |
 | AI models | ONNX Runtime on CPU | GPU support later |
 | Text understanding | all-MiniLM-L6-v2, quantized | Test on real files before committing. Mainly suited to English |
+| Recognizing pictures | SigLIP 2 base, 224 pixels, quantized | Apache 2.0, 90 MB. Kept out of Git and downloaded by `tools/get-model.ps1` |
 | PDF text | PdfPig | |
-| Screenshot text | Windows built-in OCR | Mac needs its own version |
+| Text in pictures and scans | Windows built-in OCR | Mac needs its own version |
 | Tests | xUnit | |
 | Installer and updates | Velopack | Not needed until the app is shared |
 
@@ -190,7 +210,8 @@ src/
   Core/        planning, scoring, categories, undo rules
   Analysis/    text extraction and AI models
   Storage/     SQLite history and cache
-  Platform/    file moves and OCR for each system
+  Analysis.Windows/  reads text in pictures and scanned PDFs, using Windows
+  Platform/    file moves for each system
   Engine/      plans and runs a sort, shared by the app and the command line
   Cli/         command-line version, for testing
   App/         Avalonia interface

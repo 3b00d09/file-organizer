@@ -17,6 +17,12 @@ Windows comes first, with Mac planned for later.
 
 Needs the .NET 10 SDK. It only sorts loose files, and never touches what is already inside folders. Files can go into fitting folders you already have.
 
+To sort pictures by what they show, download the picture model once (90 MB). The app works without it, but then only uses their text and type.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File tools/get-model.ps1
+```
+
 Open the app:
 
 ```powershell
@@ -58,6 +64,10 @@ They only use made-up files in temporary folders. Never add real files or real f
 ## Planned stack
 
 C# on .NET 10, Avalonia for the interface, SQLite for history and cache, and ONNX Runtime for local AI models.
+
+## Credits
+
+Pictures are recognized with [SigLIP 2](https://huggingface.co/google/siglip2-base-patch16-224) by Google, under the Apache 2.0 license.
 
 ## Docs
 

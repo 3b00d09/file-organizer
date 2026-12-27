@@ -44,6 +44,49 @@ public static class Categories
         traceback:4, stack trace:4, source code:3, import java:3, exception:2, collections:1, packages:1, github:2
         """));
 
+    /// <summary>Apps and sites a screenshot can come from, known by the words they show on screen. Used only for pictures.</summary>
+    public static readonly Category[] Screens =
+    [
+        new("Twitter", T("""
+            twitter:4, tweet:4, tweets:3, retweet:4, retweets:4, repost:4, reposts:4, reposted:4, replying to:3, who to follow:5,
+            post your reply:6, what is happening:4, what s happening:4, quote:1, quotes:2, bookmarks:2, likes:1, views:1,
+            for you:2, following:1, followers:1, relevant people:4, x com:4
+            """)),
+        new("YouTube", T("""
+            youtube:4, subscribe:3, subscribed:3, subscribers:4, watch later:4, up next:2, skip ad:4, skip ads:4, views:1, shorts:2,
+            subscriptions:3, watch history:3, live chat:2, add a comment:1, thanks:1, premiered:3
+            """)),
+        new("Discord", T("""
+            discord:4, direct messages:4, find or start a conversation:6, voice connected:6, nitro:3, add friends:2, voice channels:5,
+            text channels:5, server boost:4, server boosts:4, message requests:2, play together:1, members:1
+            """)),
+        new("Reddit", T("""
+            reddit:4, subreddit:5, upvote:4, upvotes:4, upvoted:4, downvote:4, karma:3, crosspost:4, join the conversation:4,
+            sort by best:4, more replies:3, share:1, comments:1, award:1, op:1
+            """)),
+        new("Instagram", T("""
+            instagram:5, liked by:4, view all comments:4, reels:4, your story:4, suggested for you:3, followers:2, following:1,
+            add a comment:2, posts:1
+            """)),
+        new("TikTok", T("tiktok:5, original sound:5, for you:2, following:1, add comment:3, duet:3, stitch:2")),
+        new("WhatsApp", T("""
+            whatsapp:5, type a message:4, end to end encrypted:4, last seen:4, last seen today:3, voice call:2, video call:2,
+            this message was deleted:4, you deleted this message:4, tap to retry:2
+            """)),
+        new("Twitch", T("twitch:5, stream chat:5, send a message:2, followed channels:5, recommended channels:4, viewers:3, streaming:1")),
+        new("Shopping", T("""
+            add to basket:6, add to cart:6, add to bag:6, buy now:5, free delivery:4, free shipping:4, in stock:3, out of stock:3,
+            checkout:3, your basket:4, your cart:4, customer reviews:4, sold by:3, returns:1, delivery:1, add to wishlist:4
+            """)),
+        new("Chats", T("typing:1, delivered:1, seen:1, new messages:2, mute:1, reply:1")),
+        new("AI Chats", T("chatgpt:5, claude:3, gemini:2, copilot:2, ask anything:4, new chat:4, regenerate:3, can make mistakes:5, how can i help you today:5")),
+        new("Games", T("""
+            press any key:5, game over:4, main menu:3, inventory:3, scoreboard:4, leaderboard:3, respawn:5, loadout:4, matchmaking:4,
+            kills:3, assists:3, deaths:2, level up:4, quest:3, quests:3, victory:3, defeat:3, battle pass:5, find match:4, ammo:3,
+            crafting:3, achievement unlocked:5, lobby:2, ranked:2, fps:1, xp:2, multiplayer:3, single player:3, equip:2, damage:1
+            """)),
+    ];
+
     public static readonly Category[] General =
     [
         new("Finance", T("payment:1, tax:1, vat:2, amount:1, total:1, gbp:1, usd:1, billing:2"),

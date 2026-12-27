@@ -42,6 +42,7 @@ internal static class PlanPrinter
 
     private static string Status(PlanItem i) => i.Outcome switch
     {
+        Outcome.Settled => "already in the right place",
         Outcome.Private => $"private ({i.Suggestion.Sensitive})",
         Outcome.Unreadable => $"can't tell: {i.Suggestion.File.Problem}",
         _ => "not sure",

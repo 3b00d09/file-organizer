@@ -57,6 +57,7 @@ public sealed partial class FolderMatcher
         ["Screenshots"] = ["screen shots"],
         ["Photos"] = ["pictures", "camera roll"],
         ["3D Models"] = ["3d prints", "stl files"],
+        ["Wallpapers"] = ["backgrounds", "desktop backgrounds"],
         ["Education"] = [],
         ["Personal"] = [],
         ["Fonts"] = [],
@@ -67,6 +68,7 @@ public sealed partial class FolderMatcher
         public string Name => Path[^1];
     }
 
+    private readonly string _root;
     private readonly IReadOnlyList<Known> _folders;
     private readonly CourseCatalog _courses;
     private readonly Func<IReadOnlyList<string>, IReadOnlyList<string>> _topicsInside;
@@ -76,9 +78,11 @@ public sealed partial class FolderMatcher
     /// <param name="folders">Existing folders that may receive files, as names below the chosen folder.</param>
     /// <param name="courses">Known courses, which may be used as folder names.</param>
     /// <param name="topicsInside">Gives the top-level topics of a few files already in a folder.</param>
+    /// <param name="rootName">The name of the chosen folder, which may itself be the right place.</param>
     public FolderMatcher(IEnumerable<IReadOnlyList<string>> folders, CourseCatalog courses,
-        Func<IReadOnlyList<string>, IReadOnlyList<string>> topicsInside)
+        Func<IReadOnlyList<string>, IReadOnlyList<string>> topicsInside, string rootName = "")
     {
+        _root = Words(rootName);
         _courses = courses;
         _topicsInside = topicsInside;
         _folders = folders
@@ -97,7 +101,10 @@ public sealed partial class FolderMatcher
     public static bool IsPutAway(string name) =>
         NewFolder().IsMatch(name) || Split(name).Any(w => PutAway.Contains(Singular(w)));
 
-    /// <summary>Replaces as much of a suggested path as possible with folders that already exist.</summary>
+    /// <summary>
+    /// Replaces as much of a suggested path as possible with folders that already exist. The result is empty
+    /// if the chosen folder itself is the right place, such as a screenshot in a folder called Screenshots.
+    /// </summary>
     public IReadOnlyList<string> Resolve(IReadOnlyList<string> path)
     {
         for (var depth = path.Count; depth > 0; depth--)
@@ -143,6 +150,9 @@ public sealed partial class FolderMatcher
             // These subjects can be in or out of University, so a separate folder isn't the same place.
             if (inside is not null || path[^1] == Categories.Mathematics.Name || path[^1] == Categories.Programming.Name) return inside;
         }
+        // "Food" is only about photos inside Photos, and "Games" only about screenshots inside Screenshots.
+        if (path.Count > 1 && path[0] is "Screenshots" or "Photos") return null;
+        if (_root.Length > 0 && names.Contains(_root)) return [];
         // Anywhere else, the folders above it must be neutral. "Bike Club/Invoices" is not for every invoice.
         return Best(_folders.Where(f => f.Path.SkipLast(1).All(p => Words(p).Length == 0)));
     }
@@ -163,7 +173,7 @@ public sealed partial class FolderMatcher
 
     private IEnumerable<string> BuiltInNames() => OtherNames.Keys
         .Concat(Categories.General.SelectMany(c => c.Children.Prepend(c)).Select(c => c.Name))
-        .Concat(Categories.CodeLanguages.Values)
+        .Concat(Categories.CodeLanguages.Values).Concat(Categories.Screens.Select(c => c.Name)).Concat(PictureGuess.FolderNames).Concat(PlainGroups.FolderNames)
         .Concat(_courses.Courses.Select(c => c.FolderName));
 
     private static bool IsNamed(Known folder, string name) => string.Equals(folder.Name, name, StringComparison.OrdinalIgnoreCase);

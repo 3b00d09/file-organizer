@@ -45,6 +45,23 @@ public class SorterTests
         Assert.Equal("Unsure", Place(Doc("Flat 7Z.pdf", "Hello from the building."), courses: CourseCatalog.Learn([spec])));
     }
 
+    [Theory]
+    [InlineData("Moodle quiz about the semester lectures. Maths.", "University/Mathematics")]
+    [InlineData("Moodle quiz about the semester lectures. MATH9876.", "University/Mathematics")]
+    [InlineData("Moodle quiz about the semester lectures. Python.", "University/Programming")]
+    [InlineData("Moodle quiz about the semester lectures. Maths and programming.", "University")]
+    [InlineData("Moodle quiz about the semester lectures.", "University")]
+    [InlineData("Maths.", "Unsure")]
+    public void One_clear_word_names_the_subject_of_study_material(string text, string expected) =>
+        Assert.Equal(expected, Place(Doc("a.pdf", text)));
+
+    [Fact]
+    public void Several_courses_in_one_subject_go_to_the_subject()
+    {
+        var courses = CourseCatalog.Learn([Doc("MATH9871.pdf", "Lecture, semester"), Doc("MATH9872.pdf", "Lecture, semester")]);
+        Assert.Equal("University/Mathematics", Place(Doc("a.pdf", "Semester 1 lectures: MATH9871, MATH9872. MATH9871 and MATH9872 exam."), courses: courses));
+    }
+
     private static string[] PlaceAll(params FileFacts[] files) => new Sorter(CourseCatalog.Learn(files)).SuggestAll(files)
         .Select(s => s.Decide(80)).Select(d => d.Outcome == Outcome.Sorted ? string.Join('/', d.Path) : d.Outcome.ToString()).ToArray();
 

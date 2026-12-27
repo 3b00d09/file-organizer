@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/" />
+  <Folder Name="/src/Analysis.Windows/">
+    <Project Path="src/Analysis.Windows/FileOrganizer.Analysis.Windows.csproj" />
+  </Folder>
   <Folder Name="/src/Analysis/">
     <Project Path="src/Analysis/FileOrganizer.Analysis.csproj" />
   </Folder>

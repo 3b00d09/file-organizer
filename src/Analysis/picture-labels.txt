@@ -1,0 +1,27 @@
+Wallpapers|a desktop wallpaper|a beautiful landscape wallpaper|an abstract desktop background|an anime wallpaper|a fantasy art wallpaper
+Games|a screenshot of a video game|gameplay from a video game|a 3d video game scene|a multiplayer game scoreboard|a screenshot of a video game|gameplay from a video game|a video game menu screen|a video game character with stats|a video game inventory screen
+Twitter|a screenshot of a tweet|a screenshot of a post on twitter
+Chats|a screenshot of a chat conversation|a screenshot of discord messages|a screenshot of text messages
+YouTube|a screenshot of a youtube video page|a youtube video thumbnail
+Memes|a funny meme with a caption|a reaction meme
+Code|a screenshot of source code|a screenshot of a code editor|a screenshot of a terminal window
+Errors|a screenshot of an error message|an error dialog box
+Documents|a screenshot of a page of text|a screenshot of a document|a screenshot of lecture slides
+Maths|a screenshot of mathematical equations|a math exercise|a matrix of numbers in brackets|a mathematical proof|a screenshot of mathematical equations|a math exercise
+Shopping|a screenshot of an online store product|a product listing with a price
+-|a screenshot of a settings window|a screenshot of a software window
+Tables|a screenshot of a table of numbers|a screenshot of a spreadsheet|a chart or graph
+Maps|a screenshot of a map
+People|a photo of a person|a selfie|a photo of a group of people
+Food|a photo of food
+Pets|a photo of a cat|a photo of a dog
+Places|a photo of a building|a photo of a street|a photo of nature
+Art|a drawing of an anime character|a digital illustration|a cartoon
+Film|a scene from a movie|a scene from a tv show
+Logos|a logo|an icon on a plain background
+-|a blank image|a plain solid color
+-|a screenshot of a website|a screenshot of a web page in dark mode
+-|a screenshot of a mobile app|a screenshot of a user interface
+-|a screenshot of a form|a screenshot of a menu with options|a screenshot of a button
+-|a screenshot of a list of files|a screenshot of a notification
+-|a line of text on a dark background|a line of text on a white background

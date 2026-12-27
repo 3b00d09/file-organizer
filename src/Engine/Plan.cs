@@ -26,7 +26,11 @@ public sealed class Plan
             var own = f.Suggestion.OwnFolder;
             if (outcome == Outcome.Sorted && own is not null && ReferenceEquals(path, own.Path))
                 return new PlanItem(f.Path, f.Identity, f.Suggestion with { Reasons = [own.Reason] }, outcome, path, score);
-            return new PlanItem(f.Path, f.Identity, f.Suggestion, outcome, outcome == Outcome.Sorted ? existing.Resolve(path) : path, score);
+            if (outcome != Outcome.Sorted) return new PlanItem(f.Path, f.Identity, f.Suggestion, outcome, path, score);
+            var suggestion = f.Suggestion.Fallback is { } general && ReferenceEquals(path, general.Path)
+                ? f.Suggestion with { Reasons = [general.Reason] } : f.Suggestion;
+            var target = existing.Resolve(path);
+            return new PlanItem(f.Path, f.Identity, suggestion, target.Count > 0 ? Outcome.Sorted : Outcome.Settled, target, score);
         }).ToList();
     }
 
@@ -54,10 +58,11 @@ public sealed class Plan
     /// <param name="folder">The folder whose loose files to sort.</param>
     /// <param name="mode">How careful to be.</param>
     /// <param name="knownCourses">Courses remembered from earlier runs.</param>
+    /// <param name="pictures">Reads text in pictures and scans, or null to go by their names only.</param>
     /// <param name="progress">Told how many files have been read, and how many there are.</param>
     /// <param name="stop">Stops between files.</param>
     public static Plan Create(string folder, Mode mode, IReadOnlyList<(string Code, string? Label)> knownCourses,
-        IProgress<(int Done, int Total)>? progress = null, CancellationToken stop = default)
+        IPictureReader? pictures = null, IProgress<(int Done, int Total)>? progress = null, CancellationToken stop = default)
     {
         folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         if (!Directory.Exists(folder)) throw new UserError($"Folder not found: {folder}");
@@ -66,14 +71,16 @@ public sealed class Plan
         var files = LooseFiles(folder, out var skipped);
         // Identify each file before reading it, so a change made while reading is noticed before the move.
         var identities = files.Select(f => FileIdentity.TryRead(f.FullName)).ToList();
-        var facts = new List<FileFacts>(files.Count);
+        var facts = new FileFacts[files.Count];
+        var done = 0;
         progress?.Report((0, files.Count));
-        foreach (var file in files)
+        // Reading pictures is slow, so read a few files at once, but leave the PC enough room for other work.
+        var options = new ParallelOptions { CancellationToken = stop, MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount / 2, 1, 4) };
+        Parallel.For(0, files.Count, options, i =>
         {
-            stop.ThrowIfCancellationRequested();
-            facts.Add(FileReader.Read(file.FullName));
-            progress?.Report((facts.Count, files.Count));
-        }
+            facts[i] = FileReader.Read(files[i].FullName, pictures);
+            progress?.Report((Interlocked.Increment(ref done), files.Count));
+        });
         var courses = CourseCatalog.Learn(facts, knownCourses.Select(c => new Course(c.Code, c.Label)).ToList());
         var existing = ExistingFolders.Match(folder, courses, stop);
         var suggestions = new Sorter(courses).SuggestAll(facts).Select(s => s with { OwnFolder = existing.FindSpecific(s) }).ToList();

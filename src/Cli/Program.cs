@@ -1,4 +1,5 @@
 using System.Text;
+using FileOrganizer.Analysis.Windows;
 using FileOrganizer.Engine;
 using FileOrganizer.Platform;
 using FileOrganizer.Storage;
@@ -31,7 +32,7 @@ catch (UserError e)
 static int Preview(string[] args)
 {
     var (folder, mode, csv) = Read(args, allowCsv: true);
-    var plan = Plan.Create(folder, mode, AppData.KnownCourses());
+    var plan = Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate());
     PlanPrinter.Print(plan);
     Console.WriteLine("Nothing was moved.");
     if (csv is not null) PlanPrinter.SaveCsv(plan, csv);
@@ -50,7 +51,7 @@ static int Organize(string[] args)
     using var stop = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 
-    var plan = Plan.Create(folder, mode, history.Courses());
+    var plan = Plan.Create(folder, mode, history.Courses(), WindowsPictureReader.TryCreate());
     PlanPrinter.Print(plan);
     var report = plan.Apply(history, organizer, stop.Token);
     Console.WriteLine($"Moved {report.Changed} files.{(stop.IsCancellationRequested ? " Stopped early." : "")}");

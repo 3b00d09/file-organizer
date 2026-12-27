@@ -31,6 +31,7 @@
             <TextBlock Classes="muted" Text="{Binding ModeHint}" TextWrapping="Wrap" />
           </StackPanel>
           <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          <TextBlock Classes="muted" Text="{Binding PictureNote}" TextWrapping="Wrap" IsVisible="{Binding PictureNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           <StackPanel Orientation="Horizontal" Spacing="10">
             <Button Classes="main" Content="Organize" Command="{Binding OrganizeCommand}" />
