@@ -2,7 +2,7 @@
 
 A desktop app that sorts a messy folder by what its files contain, not just their names or types. Pick a folder, choose how cautious to be, and click **Organize**. Everything runs on your own machine, and any move can be undone.
 
-**Status:** early. A command-line version can sort the loose files in a folder and undo it. There is no app window yet. The name is a placeholder.
+**Status:** early. The app can sort the loose files in a folder and undo it. The name is a placeholder.
 
 ## Main ideas
 
@@ -15,9 +15,15 @@ Windows comes first, with Mac planned for later.
 
 ## Try it
 
-Needs the .NET 10 SDK. It only sorts loose files, and never touches what is already inside folders.
+Needs the .NET 10 SDK. It only sorts loose files, and never touches what is already inside folders. Files can go into fitting folders you already have.
 
-See the plan without moving anything:
+Open the app:
+
+```powershell
+dotnet run --project src/App
+```
+
+Or use the command line. See the plan without moving anything:
 
 ```powershell
 dotnet run --project src/Cli -- preview "$HOME\Downloads"
@@ -40,6 +46,14 @@ dotnet run --project src/Cli -- undo
 - `history` lists past runs, and `undo 3` reverses run 3.
 - The undo history is in `.file-organizer` in your user folder. Deleting it removes the ability to undo.
 - Undo is not a backup. Files edited after they were moved are left where they are.
+
+## Tests
+
+```powershell
+dotnet test
+```
+
+They only use made-up files in temporary folders. Never add real files or real file names to them.
 
 ## Planned stack
 

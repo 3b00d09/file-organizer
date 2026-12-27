@@ -1,6 +1,5 @@
 using System.Text;
-using FileOrganizer.Analysis;
-using FileOrganizer.Core;
+using FileOrganizer.Engine;
 using FileOrganizer.Platform;
 using FileOrganizer.Storage;
 
@@ -31,42 +30,39 @@ catch (UserError e)
 
 static int Preview(string[] args)
 {
-    // Uses remembered courses so the preview matches what organize would do.
-    IReadOnlyList<(string, string?)> courses = [];
-    if (File.Exists(Path.Combine(Settings.DataFolder, "history.db")))
-    {
-        using var history = OpenHistory(out _);
-        courses = history.Courses();
-    }
-    var plan = Plan.Create(args, allowCsv: true, courses);
-    plan.Print();
+    var (folder, mode, csv) = Read(args, allowCsv: true);
+    var plan = Plan.Create(folder, mode, AppData.KnownCourses());
+    PlanPrinter.Print(plan);
     Console.WriteLine("Nothing was moved.");
-    if (plan.Csv is not null) plan.SaveCsv(plan.Csv);
+    if (csv is not null) PlanPrinter.SaveCsv(plan, csv);
     return 0;
 }
 
 static int Organize(string[] args)
 {
-    using var history = OpenHistory(out var organizer);
-    var plan = Plan.Create(args, allowCsv: false, history.Courses());
-    CheckSafeToOrganize(plan.Folder);
+    var (folder, mode, _) = Read(args, allowCsv: false);
+    AppData.CheckSafeToOrganize(folder);
+    if (AppData.IsSyncedByOneDrive(folder))
+        Console.WriteLine("Note: OneDrive syncs this folder, so moves will also show up on your other devices.");
+    using var history = Open(out var organizer);
 
     // Ctrl+C finishes the current file, then stops. What was already moved can still be undone.
     using var stop = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 
-    plan.Print();
-    var report = organizer.Apply(plan.Folder, plan.Mode, plan.Moves, stop.Token);
-    if (report.Changed > 0) history.RememberCourses(plan.Courses);
+    var plan = Plan.Create(folder, mode, history.Courses());
+    PlanPrinter.Print(plan);
+    var report = plan.Apply(history, organizer, stop.Token);
     Console.WriteLine($"Moved {report.Changed} files.{(stop.IsCancellationRequested ? " Stopped early." : "")}");
     PrintProblems("Not moved", report.Problems);
-    if (report.Changed > 0) Console.WriteLine($"This is run {report.RunId}. To put everything back, paste this into PowerShell:\n\n  & \"{Path.Combine(AppContext.BaseDirectory, "FileOrganizer.Cli.exe")}\" undo {report.RunId}\n");
+    if (report.Changed > 0)
+        Console.WriteLine($"This is run {report.RunId}. To put everything back, paste this into PowerShell:\n\n  & \"{Path.Combine(AppContext.BaseDirectory, "FileOrganizer.Cli.exe")}\" undo {report.RunId}\n");
     return 0;
 }
 
 static int Undo(string[] args)
 {
-    using var history = OpenHistory(out var organizer);
+    using var history = Open(out var organizer);
     var runs = history.Runs();
     long number = 0;
     if (args.Length > 1 || (args.Length == 1 && !long.TryParse(args[0], out number))) return Fail(usage);
@@ -83,45 +79,43 @@ static int Undo(string[] args)
 
 static int ShowHistory()
 {
-    using var history = OpenHistory(out _);
+    using var history = Open(out _);
     foreach (var r in history.Runs())
         Console.WriteLine($"{r.Id,4}  {r.Started.ToLocalTime():yyyy-MM-dd HH:mm}  moved {r.Moved}, put back {r.Undone}  {r.Mode}  {r.Root}");
     return 0;
 }
 
-static History OpenHistory(out Organizer organizer)
+static History Open(out Organizer organizer)
 {
-    History history;
-    try
-    {
-        history = new History(Settings.DataFolder);
-    }
-    catch (IOException)
-    {
-        throw new UserError("The organizer is already running, or its history can't be opened. Nothing was changed.");
-    }
-    organizer = new Organizer(history);
-    var recovered = organizer.Recover();
+    var history = AppData.OpenHistory(out organizer, out var recovered);
     if (recovered > 0) Console.WriteLine($"The last run was interrupted. Checked {recovered} unfinished steps against the real files.");
     return history;
 }
 
-static void CheckSafeToOrganize(string folder)
+static (string Folder, Mode Mode, string? Csv) Read(string[] args, bool allowCsv)
 {
-    bool Inside(string parent) => parent.Length > 0
-        && (folder + "\\").StartsWith(Path.TrimEndingDirectorySeparator(parent) + "\\", StringComparison.OrdinalIgnoreCase);
-    string Known(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
-
-    if (Path.GetPathRoot(folder) == folder || Inside(Known(Environment.SpecialFolder.Windows))
-        || Inside(Known(Environment.SpecialFolder.ProgramFiles)) || Inside(Known(Environment.SpecialFolder.ProgramFilesX86))
-        || string.Equals(folder, Known(Environment.SpecialFolder.UserProfile), StringComparison.OrdinalIgnoreCase))
-        throw new UserError("That folder belongs to Windows or your apps, so it can't be organized.");
-    if (Path.Exists(Path.Combine(folder, ".git"))) throw new UserError("That folder is a code project, so it can't be organized.");
-    if (File.GetAttributes(folder).HasFlag(FileAttributes.ReparsePoint)) throw new UserError("That folder is a link to somewhere else.");
-    if ((Settings.DataFolder + "\\").StartsWith(folder + "\\", StringComparison.OrdinalIgnoreCase))
-        throw new UserError("The organizer keeps its own history in there, so it can't be organized.");
-    if (Inside(Environment.GetEnvironmentVariable("OneDrive") ?? ""))
-        Console.WriteLine("Note: OneDrive syncs this folder, so moves will also show up on your other devices.");
+    string? folder = null, csv = null;
+    var mode = Mode.Balanced;
+    for (var i = 0; i < args.Length; i++)
+    {
+        if (args[i] == "--mode" && i + 1 < args.Length)
+        {
+            mode = args[++i].ToLowerInvariant() switch
+            {
+                "conservative" => Mode.Conservative, "balanced" => Mode.Balanced, "aggressive" => Mode.Aggressive,
+                _ => throw new UserError("The mode must be conservative, balanced, or aggressive."),
+            };
+        }
+        else if (allowCsv && args[i] == "--csv" && i + 1 < args.Length) csv = Path.GetFullPath(args[++i]);
+        else if (folder is null && !args[i].StartsWith("--")) folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[i]));
+        else throw new UserError($"Didn't understand \"{args[i]}\".");
+    }
+    if (folder is null) throw new UserError("Say which folder to use.");
+    if (!Directory.Exists(folder)) throw new UserError($"Folder not found: {folder}");
+    if (csv is not null && File.Exists(csv)) throw new UserError($"That report already exists, so it was left alone: {csv}");
+    if (csv is not null && string.Equals(Path.GetDirectoryName(csv), folder, StringComparison.OrdinalIgnoreCase))
+        throw new UserError("Save the report outside the folder being checked.");
+    return (folder, mode, csv);
 }
 
 static void PrintProblems(string title, IReadOnlyList<Problem> problems)
@@ -135,14 +129,4 @@ static int Fail(string message)
 {
     Console.Error.WriteLine(message);
     return 1;
-}
-
-internal sealed class UserError(string message) : Exception(message);
-
-internal static class Settings
-{
-    /// <summary>Kept outside any folder being organized.</summary>
-    public static string DataFolder { get; } = Path.GetFullPath(
-        Environment.GetEnvironmentVariable("FILE_ORGANIZER_DATA")
-        ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".file-organizer"));
 }

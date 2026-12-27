@@ -8,6 +8,13 @@ public sealed record Category(string Name, Term[] Terms, params Category[] Child
 /// <summary>Built-in categories. Weights are starting guesses, not measured values.</summary>
 public static class Categories
 {
+    /// <summary>Code file extensions, and the folder name used for each language.</summary>
+    public static readonly IReadOnlyDictionary<string, string> CodeLanguages = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+    {
+        [".java"] = "Java", [".py"] = "Python", [".cs"] = "C#", [".js"] = "JavaScript", [".ts"] = "TypeScript",
+        [".c"] = "C", [".cpp"] = "C++", [".rs"] = "Rust", [".go"] = "Go", [".kt"] = "Kotlin", [".hs"] = "Haskell",
+    };
+
     // Terms are written as "phrase:weight" to keep the lists readable. Phrases must be lowercase.
     private static Term[] T(string list) => list
         .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)

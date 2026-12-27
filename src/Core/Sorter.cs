@@ -6,7 +6,14 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
 {
     public IReadOnlyList<string> Reasons { get; init; } = [];
     public string? NextBest { get; init; }
+    /// <summary>What makes the file private, or null. Private files are sorted one by one, never as part of a set.</summary>
     public string? Sensitive { get; init; }
+
+    /// <summary>True for passwords, recovery codes, and keys, which are never moved.</summary>
+    public bool KeepInPlace { get; init; }
+
+    /// <summary>A folder the user made for something specific that this file fits, or null. It wins when it is sure enough.</summary>
+    public FolderMatch? OwnFolder { get; init; }
 
     /// <summary>
     /// Picks the deepest folder where it and all its parents reach the threshold, with that folder's score.
@@ -15,7 +22,8 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
     public (Outcome Outcome, IReadOnlyList<string> Path, int Score) Decide(int threshold)
     {
         var topScore = Scores.Count > 0 ? Scores[0] : 0;
-        if (Sensitive is not null) return (Outcome.Private, [], topScore);
+        if (KeepInPlace) return (Outcome.Private, [], topScore);
+        if (OwnFolder is { } own && own.Score >= threshold) return (Outcome.Sorted, own.Path, own.Score);
         var depth = Scores.TakeWhile(s => s >= threshold).Count();
         if (depth > 0) return (Outcome.Sorted, Path.Take(depth).ToList(), Scores[depth - 1]);
         return (File.Problem is null ? Outcome.Unsure : Outcome.Unreadable, [], topScore);
@@ -26,6 +34,9 @@ public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IRea
 public sealed class Sorter(CourseCatalog courses)
 {
     private const int CertainType = 95;
+
+    /// <summary>Enough for Balanced. Conservative leaves ID documents alone, since a name alone is not proof.</summary>
+    private const int IdScore = 85;
 
     /// <summary>One clue is never enough for Balanced, however often it is repeated.</summary>
     private const int SingleClueLimit = 75;
@@ -134,7 +145,11 @@ public sealed class Sorter(CourseCatalog courses)
             FileKind.Font => ByType(file, "Fonts", "it's a font"),
             _ => ByTopic(file),
         };
-        return suggestion with { Sensitive = SensitiveCheck.Find(file) };
+        var (level, kind) = SensitiveCheck.Find(file);
+        // "Visa" can also be a bank card, so a clear money topic wins over the ID folder.
+        if (level == Sensitivity.IdDocument && !(suggestion.Path is ["Finance", ..] && suggestion.Scores[0] >= 80))
+            suggestion = ByType(file, "Personal", "it looks like an ID document", IdScore, "ID Documents");
+        return suggestion with { Sensitive = kind, KeepInPlace = level == Sensitivity.Secret };
     }
 
     private static Suggestion ByType(FileFacts file, string folder, string reason, int score = CertainType, string? child = null) =>

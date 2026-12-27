@@ -20,8 +20,10 @@ public static partial class TextMatcher
     }
 
     /// <summary>Like Normalize, but also splits names such as MeetingNotes into words.</summary>
-    public static string NormalizeName(string fileName) =>
-        Normalize(CamelCase().Replace(Path.GetFileNameWithoutExtension(fileName), " "));
+    public static string NormalizeName(string fileName) => SplitWords(Path.GetFileNameWithoutExtension(fileName));
+
+    /// <summary>The same for names without a file extension, such as folders.</summary>
+    public static string SplitWords(string name) => Normalize(CamelCase().Replace(name, " "));
 
     public static int Count(string normalized, string phrase)
     {

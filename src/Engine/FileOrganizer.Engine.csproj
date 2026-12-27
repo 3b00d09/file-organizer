@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\FileOrganizer.Core.csproj" />
+    <ProjectReference Include="..\Analysis\FileOrganizer.Analysis.csproj" />
+    <ProjectReference Include="..\Storage\FileOrganizer.Storage.csproj" />
+    <ProjectReference Include="..\Platform\FileOrganizer.Platform.csproj" />
+  </ItemGroup>
+
+</Project>

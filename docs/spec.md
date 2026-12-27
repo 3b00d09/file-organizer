@@ -95,6 +95,23 @@ They come from three sources, in this order of preference:
 
 New folders go at most 3 levels below the chosen folder by default.
 
+### Using existing folders
+
+Existing folders come before new ones. This works by name for now, in two ways:
+
+- **A folder for a category.** Invoices go to `Bills` if there is one, instead of a new `Finance / Invoices`. An exact name beats a similar one.
+- **A folder for something specific**, such as a club. It takes files with that name in theirs. Two matching words, or one that is also in the text of the file, is enough for every setting. One shared word alone is not enough for Conservative.
+
+A folder is not used if:
+
+- its name says it was put away, such as `Old bills`, `Backup`, or `New folder (2)`
+- it is a code project, app, or game
+- its name is too common to mean much, such as `Final` or `Work`
+- two folders fit equally well
+- the files already in it are clearly about something else, unless the name is an exact match or a clear one
+
+In a folder for something specific, `Invoices` holds only that thing's invoices, so it is not used for others.
+
 ### Scoring
 
 Signals include the match with the category, the lead over the next best option, similar files, distinctive keywords, the filename, and existing folders. The current weights are untested starting points.
@@ -131,6 +148,7 @@ This must work before the app is allowed to move real files.
 - Undo only this app's own moves. Files that were already in a folder stay there.
 - Recreate missing original folders. Remove folders the app created only if they are empty.
 - If a file was edited, replaced, renamed, or moved since, or its old location is taken, explain the conflict and leave it alone.
+- The user can clear the history after a warning. This never moves files, but those runs can no longer be undone.
 - Support redo when it is still safe.
 
 **Example.** The app splits `Random Stuff` into Movies, Education, and Finance. Undoing Education returns only the homework. Undoing `Random Stuff` afterward returns the movie list and the receipt without duplicating the homework. An invoice that was already in Finance stays there.
@@ -143,7 +161,9 @@ Undo is not a backup. It cannot bring back deleted files or older versions of ed
 - Never delete user files, overwrite anything, or discard duplicates. Skip name conflicts and report them.
 - Clean up empty folders only if this run emptied them, and record it so it can be undone.
 - Warn when the folder is synced by OneDrive or a similar service. Do not trigger downloads of online-only files.
-- Leave files that appear to contain passwords, recovery codes, keys, banking details, or ID documents in place, and flag them privately. Never put their contents in logs, names, or saved text.
+- Sort private files such as ID documents, payslips, and bank statements like any others. Judge each one by itself, never as part of a set.
+- Leave files that appear to contain passwords, recovery codes, or keys in place, and flag them. Moving them could lock someone out.
+- Never put the contents of private files in logs, names, or saved text.
 - Keep the app's own data outside the folders it organizes.
 
 ## 9. Tech stack
@@ -171,9 +191,10 @@ src/
   Analysis/    text extraction and AI models
   Storage/     SQLite history and cache
   Platform/    file moves and OCR for each system
+  Engine/      plans and runs a sort, shared by the app and the command line
   Cli/         command-line version, for testing
   App/         Avalonia interface
-tests/         automated tests, kept on the developer's PC and out of Git
+tests/         automated tests, using only made-up files
 ```
 
 **Main rule:** `Analysis` can only suggest moves and never touches user files. Only `Platform` can move anything, and only after the move is in the history.

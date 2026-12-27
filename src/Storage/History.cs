@@ -118,6 +118,21 @@ public sealed class History : IDisposable
         transaction.Commit();
     }
 
+    /// <summary>
+    /// Forgets every run, so none of them can be undone any more. Files are not touched. Courses are kept, so later
+    /// runs still use the same folders. Run numbers are not reused, so an old undo command can't hit a new run.
+    /// </summary>
+    public void Clear()
+    {
+        using (var transaction = _db.BeginTransaction())
+        {
+            Scalar("DELETE FROM operations", transaction);
+            Scalar("DELETE FROM runs", transaction);
+            transaction.Commit();
+        }
+        Execute("VACUUM"); // deleted rows, including file names, otherwise stay readable in the database file
+    }
+
     public void Dispose()
     {
         _db.Dispose();

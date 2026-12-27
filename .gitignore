@@ -432,6 +432,3 @@ FodyWeavers.xsd
 
 # Real file lists used for testing the sorting. These are personal, never commit them
 local-data/
-
-# Tests stay on this PC only
-tests/
