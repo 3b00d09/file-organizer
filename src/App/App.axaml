@@ -1,0 +1,101 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="FileOrganizer.App.App"
+             Name="File Organizer"
+             RequestedThemeVariant="Default">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Page" Color="#FAFAF9" />
+          <SolidColorBrush x:Key="Card" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Line" Color="#E2E1DD" />
+          <SolidColorBrush x:Key="Ink" Color="#1C1C1A" />
+          <SolidColorBrush x:Key="Muted" Color="#62615C" />
+          <SolidColorBrush x:Key="Pick" Color="#E4EEFB" />
+          <SolidColorBrush x:Key="PickInk" Color="#0B4A8F" />
+          <SolidColorBrush x:Key="Main" Color="#1F5FAE" />
+          <SolidColorBrush x:Key="MainHover" Color="#194F92" />
+          <SolidColorBrush x:Key="MainInk" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="Bad" Color="#A32D2D" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Page" Color="#1B1B1A" />
+          <SolidColorBrush x:Key="Card" Color="#252524" />
+          <SolidColorBrush x:Key="Line" Color="#3B3B39" />
+          <SolidColorBrush x:Key="Ink" Color="#F1F0EC" />
+          <SolidColorBrush x:Key="Muted" Color="#AEADA6" />
+          <SolidColorBrush x:Key="Pick" Color="#1D3A5C" />
+          <SolidColorBrush x:Key="PickInk" Color="#BBD8F8" />
+          <SolidColorBrush x:Key="Main" Color="#8DBDF2" />
+          <SolidColorBrush x:Key="MainHover" Color="#A9CEF6" />
+          <SolidColorBrush x:Key="MainInk" Color="#10243A" />
+          <SolidColorBrush x:Key="Bad" Color="#F09595" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <StreamGeometry x:Key="FolderIcon">M2,6 A2,2 0 0 1 4,4 L9,4 L11,6.5 L20,6.5 A2,2 0 0 1 22,8.5 L22,18 A2,2 0 0 1 20,20 L4,20 A2,2 0 0 1 2,18 Z</StreamGeometry>
+    </ResourceDictionary>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="{DynamicResource Card}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Line}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="Padding" Value="16" />
+    </Style>
+    <Style Selector="Button">
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="14,8" />
+    </Style>
+    <Style Selector="Button.main">
+      <Setter Property="Background" Value="{DynamicResource Main}" />
+      <Setter Property="Foreground" Value="{DynamicResource MainInk}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding" Value="24,10" />
+    </Style>
+    <Style Selector="Button.main:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource MainHover}" />
+      <Setter Property="Foreground" Value="{DynamicResource MainInk}" />
+    </Style>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="10,6" />
+    </Style>
+    <Style Selector="RadioButton.choice">
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Box" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Line}" BorderThickness="1" CornerRadius="8" Padding="12">
+            <ContentPresenter Name="Label" Content="{TemplateBinding Content}" Foreground="{DynamicResource Ink}" HorizontalAlignment="Center" />
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <Style Selector="RadioButton.choice:pointerover /template/ Border#Box">
+      <Setter Property="BorderBrush" Value="{DynamicResource Muted}" />
+    </Style>
+    <Style Selector="RadioButton.choice:checked /template/ Border#Box">
+      <Setter Property="Background" Value="{DynamicResource Pick}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource PickInk}" />
+    </Style>
+    <Style Selector="RadioButton.choice:checked /template/ ContentPresenter#Label">
+      <Setter Property="Foreground" Value="{DynamicResource PickInk}" />
+    </Style>
+    <Style Selector="Expander">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+  </Application.Styles>
+</Application>

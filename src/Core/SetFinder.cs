@@ -41,7 +41,7 @@ public static partial class SetFinder
         if (words.Length >= 2 && words[0].Count(char.IsDigit) >= 5)
             yield return ($"reference {words[0]} {words[1]}", 2);
 
-        // The same words apart from numbers and single letters: "Chapter 2 Field Notes", "Field Notes Chapter 3".
+        // The same words apart from numbers and single letters: "Bike Manual Part 2", "Part 3 Bike Manual".
         // Words such as "1a" are kept, so material for different courses stays apart.
         var distinctive = words.Select(w => LettersThenNumber().Replace(w, "$1"))
             .Where(w => w.Length > 1 && !w.All(char.IsDigit) && !Generic.Contains(w)).Distinct().Order(StringComparer.Ordinal).ToList();
@@ -52,7 +52,7 @@ public static partial class SetFinder
     [GeneratedRegex(@"^\d{1,2}[_.]\d{1,2}[_ -]+[A-Za-z]")]
     private static partial Regex NumberedPart();
 
-    // "chapter2" becomes "chapter", but course-like names such as "physics1a" and "phys1234" are untouched.
+    // "part2" becomes "part", but course-like names such as "physics1a" and "phys1234" are untouched.
     [GeneratedRegex(@"^([a-z]{3,})\d{1,2}(?!\d|[a-z])")]
     private static partial Regex LettersThenNumber();
 }

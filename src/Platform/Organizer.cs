@@ -80,13 +80,14 @@ public sealed class Organizer(History history)
         return new(run, moved, problems);
     }
 
-    /// <summary>Puts back every file this run moved, except ones that have changed since. Safe to repeat.</summary>
-    public MoveReport Undo(long run)
+    /// <summary>Puts back every file this run moved, or just one of them, except ones that have changed since. Safe to repeat.</summary>
+    public MoveReport Undo(long run, long? onlyOperation = null)
     {
         var problems = new List<Problem>();
         var restored = 0;
         foreach (var operation in history.Operations(run).Reverse()
-                     .Where(o => o is { Kind: OperationKind.Move, Status: OperationStatus.Done }))
+                     .Where(o => o is { Kind: OperationKind.Move, Status: OperationStatus.Done })
+                     .Where(o => onlyOperation is null || o.Id == onlyOperation))
         {
             history.SetStatus(operation, OperationStatus.Undoing);
             string? problem;
@@ -183,7 +184,7 @@ public sealed class Organizer(History history)
             if (File.Exists(path)) return "a file has the same name as the folder it needs";
             if (!Directory.Exists(path)) continue;
             if (File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return "that folder is a link to somewhere else";
-            if (Path.Exists(Path.Combine(path, ".git"))) return "that folder is a code project";
+            if (ProtectedFolders.IsProtected(path)) return "that folder belongs to an app or a code project";
         }
         return null;
     }

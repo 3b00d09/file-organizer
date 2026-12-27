@@ -5,6 +5,7 @@
     <ProjectReference Include="..\Analysis\FileOrganizer.Analysis.csproj" />
     <ProjectReference Include="..\Storage\FileOrganizer.Storage.csproj" />
     <ProjectReference Include="..\Platform\FileOrganizer.Platform.csproj" />
+    <ProjectReference Include="..\Engine\FileOrganizer.Engine.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

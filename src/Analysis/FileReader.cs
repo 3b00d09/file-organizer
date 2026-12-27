@@ -12,12 +12,6 @@ public static partial class FileReader
     private const long MaxDocumentBytes = 300L * 1024 * 1024;
     private static readonly TimeSpan TimeLimit = TimeSpan.FromSeconds(30);
 
-    private static readonly Dictionary<string, string> CodeLanguages = new(StringComparer.OrdinalIgnoreCase)
-    {
-        [".java"] = "Java", [".py"] = "Python", [".cs"] = "C#", [".js"] = "JavaScript", [".ts"] = "TypeScript",
-        [".c"] = "C", [".cpp"] = "C++", [".rs"] = "Rust", [".go"] = "Go", [".kt"] = "Kotlin", [".hs"] = "Haskell",
-    };
-
     /// <summary>Files the app must leave alone completely, such as shortcuts and unfinished downloads.</summary>
     public static bool ShouldSkip(FileInfo file) =>
         (file.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0
@@ -68,7 +62,7 @@ public static partial class FileReader
             };
         }
 
-        if (CodeLanguages.TryGetValue(extension, out var language))
+        if (Categories.CodeLanguages.TryGetValue(extension, out var language))
             return new(name, FileKind.Code, TextExtractor.FromPlainText(stream)) { Language = language };
 
         switch (extension)
@@ -115,7 +109,7 @@ public static partial class FileReader
         using var zip = new ZipArchive(stream, ZipArchiveMode.Read);
         var names = zip.Entries.Take(2000).Select(e => e.FullName).Where(n => !n.EndsWith('/')).ToList();
         var languages = names
-            .Select(n => CodeLanguages.GetValueOrDefault(Path.GetExtension(n)))
+            .Select(n => Categories.CodeLanguages.GetValueOrDefault(Path.GetExtension(n)))
             .OfType<string>().GroupBy(l => l).OrderByDescending(g => g.Count()).ToList();
         if (languages.Count > 0 && languages.Sum(g => g.Count()) * 4 >= names.Count)
             return new(name, FileKind.Code) { Language = languages[0].Key };
