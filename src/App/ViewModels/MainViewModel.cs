@@ -60,6 +60,29 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>What earlier runs and choices left behind for the next plan. It waits for choices that are still being saved.</summary>
+    public async Task<(IReadOnlyList<(string Code, string? Label)> Courses, IReadOnlyList<string> Ignored)> Saved()
+    {
+        await _historyInUse.WaitAsync();
+        try
+        {
+            return await Task.Run(() =>
+            {
+                if (!AppData.HasHistory) return ([], []);
+                using var history = AppData.OpenHistory(out _, out _);
+                return (history.Courses(), history.IgnoredFolders());
+            });
+        }
+        finally
+        {
+            _historyInUse.Release();
+        }
+    }
+
+    // Only needed for files in folders, and it can be a long list.
+    private async Task<IReadOnlyList<string>> Placed(IReadOnlyList<string> inside) =>
+        inside.Count == 0 || !AppData.HasHistory ? [] : await WithHistory((history, _) => history.Placed());
+
     /// <summary>Problems to show to the user, rather than bugs.</summary>
     public static bool CanShow(Exception e) => e is UserError or IOException or UnauthorizedAccessException or DbException;
 
@@ -73,9 +96,11 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     public async Task ShowHistory()
     {
+        var from = Page;
         try
         {
-            Page = new HistoryViewModel(this, AppData.HasHistory ? await WithHistory((history, _) => history.Runs()) : []);
+            var (runs, toCheck) = AppData.HasHistory ? await WithHistory((history, _) => (history.Runs(), history.RunsToCheck())) : ([], new HashSet<long>());
+            if (Page == from) Page = new HistoryViewModel(this, runs, toCheck: toCheck); // unless the user went somewhere else meanwhile
         }
         catch (Exception e) when (CanShow(e))
         {
@@ -102,33 +127,47 @@ public sealed partial class MainViewModel : ObservableObject
         await ShowHistory();
     }
 
-    public Task Preview(string folder, Mode mode) => Work(async (working, stop) =>
+    /// <param name="folder">The folder to organize.</param>
+    /// <param name="mode">How careful to be.</param>
+    /// <param name="inside">Folders whose own files are sorted too.</param>
+    public Task Preview(string folder, Mode mode, IReadOnlyList<string> inside) => Work(async (working, stop) =>
     {
-        var plan = await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate(), working.Reading, stop), stop);
+        var plan = await CreatePlan(folder, mode, inside, working, stop);
         return ResultsViewModel.ForPreview(this, plan);
     });
 
     /// <param name="folder">The folder to organize.</param>
     /// <param name="mode">How careful to be.</param>
-    /// <param name="ready">A plan the user has already previewed. Files that changed since are skipped when moving.</param>
+    /// <param name="ready">A plan the user has already previewed. Without one, only loose files are sorted. Files that changed since are skipped when moving.</param>
     public Task Organize(string folder, Mode mode, Plan? ready = null) => Work(async (working, stop) =>
     {
         AppData.CheckSafeToOrganize(folder);
-        var plan = ready ?? await Task.Run(() => Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate(), working.Reading, stop), stop);
+        var plan = ready ?? await CreatePlan(folder, mode, [], working, stop);
         working.StartMoving();
-        return await WithHistory((history, organizer) =>
+        var results = await WithHistory((history, organizer) =>
         {
-            var report = plan.Apply(history, organizer, stop);
+            var report = plan.Apply(history, organizer, stop, working.Moving);
             return ResultsViewModel.ForFinishedRun(this, plan, report, report.RunId > 0 ? history.Operations(report.RunId) : []);
         });
+        Home.Folders.ClearTicks();
+        return results;
     });
+
+    private async Task<Plan> CreatePlan(string folder, Mode mode, IReadOnlyList<string> inside, WorkingViewModel working, CancellationToken stop)
+    {
+        var (courses, ignored) = await Saved();
+        var placed = await Placed(inside);
+        return await Task.Run(() => Plan.Create(folder, mode, courses, WindowsPictureReader.TryCreate(), working.Reading, stop, ignored, inside, placed), stop);
+    }
 
     public async Task OpenRun(long run)
     {
+        var from = Page;
         try
         {
-            Page = await WithHistory((history, _) =>
-                ResultsViewModel.ForPastRun(this, history.Runs().First(r => r.Id == run), history.Operations(run)));
+            var results = await WithHistory((history, _) =>
+                ResultsViewModel.ForPastRun(this, history.Runs().First(r => r.Id == run), history.Operations(run), history.Doubts(run)));
+            if (Page == from) Page = results;
         }
         catch (Exception e) when (CanShow(e))
         {

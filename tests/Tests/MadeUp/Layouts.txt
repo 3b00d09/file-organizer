@@ -1,0 +1,2865 @@
+# S | Quiz site | Flask app
+app.py = from flask import Flask, render_template\napp = Flask(__name__)\n@app.route('/')\ndef home(): return render_template('home.html')
+templates/home.html = <link href="{{ url_for('static', filename='looks.css') }}">
+templates/result.html = <p>Well done</p>
+static/looks.css = body { margin: 0 }
+static/img/hero.png
+static/img/badge.png
+# S | Weather study | Notebook in notebooks/, data in data/
+README.md = # Weather study
+notebooks/explore.ipynb = {"source": ["df = pd.read_csv('../data/rain.csv')"]}
+data/rain.csv = day,mm
+data/wind.csv = day,kmh
+figures/rain.png
+# S | Rain model | Python script using os.path.join and glob
+main.py = import os, glob\ndf = open(os.path.join('data', 'rain.csv'))\nfor f in glob.glob('photos/*.png'): print(f)
+data/rain.csv = day,mm
+data/wind.csv = day,kmh
+photos/cloud{1-4}.png
+# S | Space shooter | Pygame game, names built from a number
+game.py = import pygame\nfor i in range(8): frames.append(pygame.image.load(f'ship{i}.png'))
+ship{0-7}.png
+# S | Bakery site | Website whose pages are in a subfolder
+index.html = <a href="pages/menu.html">Menu</a>
+pages/menu.html = <img src="../images/bread.jpg"><img src="../images/cake.jpg">
+images/bread.jpg
+images/cake.jpg
+# S | Tab helper | Chrome extension, unpacked
+manifest.json = {"name": "Tab helper", "icons": {"48": "icons/48.png"}, "background": {"service_worker": "background.js"}}
+background.js = chrome.runtime.onInstalled.addListener(() => {});
+popup.html = <script src="popup.js"></script>
+popup.js = document.title = 'x';
+icons/16.png
+icons/48.png
+# S | better-belts_1.0.2 | Factorio mod
+info.json = {"name": "better-belts"}
+control.lua = script.on_init(function() end)
+data.lua = require("prototypes.belt")
+changelog.txt = Version: 1.0.2
+thumbnail.png
+prototypes/belt.lua = data:extend{}
+graphics/belt.png
+graphics/belt-icon.png
+# S | BetterBeds | RimWorld mod
+About/About.xml = <ModMetaData/>
+About/Preview.png
+Defs/Beds.xml = <Defs/>
+Textures/Bed_north.png
+Textures/Bed_south.png
+# S | BagHelper | World of Warcraft addon
+BagHelper.toc = ## Title: BagHelper\nBagHelper.lua
+BagHelper.lua = local t = "Interface\\AddOns\\BagHelper\\bag"
+bag{1-6}.png
+ding.ogg
+readme.txt = Copy this folder to Interface\AddOns
+# S | amber_gt | Assetto Corsa car mod
+amber_gt.kn5
+collider.kn5
+logo.png
+body_shadow.png
+tyre_{0-3}_shadow.png
+data/car.ini
+data/engine.ini
+skins/00_red/livery.png
+skins/00_red/preview.jpg
+skins/00_red/body.png
+ui/badge.png
+ui/ui_car.json
+# S | 1234 Nimble Otter - Tidy Kettle | osu! beatmap, one difficulty
+audio.mp3
+bg.jpg
+Nimble Otter - Tidy Kettle (someone) [Hard].osu = osu file format v14\nAudioFilename: audio.mp3
+hit.wav
+# S | Nimble Otter - Copper | StepMania song
+copper.ogg
+copper.sm = #MUSIC:copper.ogg;
+copper-bn.png
+copper-bg.png
+# S | Velvet Saddle - Rust | Clone Hero song
+song.ini = [song]\nname = Rust
+notes.chart = [Song]
+song.ogg
+guitar.ogg
+rhythm.ogg
+album.png
+# S | 2a5b (Icy Lantern) | Beat Saber level
+Info.dat
+ExpertStandard.dat
+HardStandard.dat
+song.egg
+cover.jpg
+# S | Bubble pop | Game with one exe and loose pictures
+bubble.exe
+pop{1-9}.wav
+bubble{1-9}.png
+# S | video tool | yt-dlp with ffmpeg, among downloaded videos
+yt-dlp.exe
+ffmpeg.exe
+ffprobe.exe
+clip{01-35}.mp4
+# S | roms | MAME ROM sets
+pacman.zip
+galaga.zip
+neogeo.zip
+dkong.zip
+# S | Tabletop Simulator | Tabletop Simulator mods
+Mods/Workshop/123456.json = {}
+Mods/Workshop/123456.png
+Mods/Images/httpexamplecom1.png
+Mods/Images/httpexamplecom2.png
+Mods/Models/httpexamplecom3.obj
+# S | Clocks | Rainmeter skin
+Clock.ini = [Rainmeter]\n[Face]\nMeter=Image\nImageName=face.png
+face.png
+hand.png
+glow.png
+dot.png
+# S | 987654321 | Wallpaper Engine wallpaper
+project.json = {"file": "loop.mp4", "preview": "preview.jpg"}
+loop.mp4
+preview.jpg
+# S | plugin.video.example | Kodi add-on
+addon.xml = <addon id="plugin.video.example"/>
+default.py = import sys
+icon.png
+fanart.jpg
+resources/language/English/strings.po = msgid ""
+resources/media/play.png
+resources/media/stop.png
+# S | Aiko voice | UTAU voice bank
+oto.ini = a.wav=,10,20,30
+a.wav
+ka.wav
+sa.wav
+ta.wav
+na.wav
+character.txt = name=Aiko
+# S | Dusty kit | Hydrogen drum kit
+drumkit.xml = <drumkit_info><filename>kick.wav</filename></drumkit_info>
+kick.wav
+snare.wav
+hat.wav
+tom.wav
+# S | Felt piano | SFZ instrument
+Felt piano.sfz = <region> sample=samples\c4.wav key=60
+samples/c4.wav
+samples/d4.wav
+readme.txt = Load the sfz file
+licence.txt = Free
+cover.jpg
+# S | Lo-fi track | LMMS project with its samples
+track.mmpz
+kick.wav
+snare.wav
+hat.wav
+vox.wav
+# S | Wedding edit | Filmora project with clips
+wedding.wfp
+clip{1-6}.mp4
+music.mp3
+# S | Balcony panorama | Hugin project with photos
+balcony.pto = i w4000 h3000 n"IMG_2001.jpg"
+IMG_200{1-6}.jpg
+# S | Fox character | Downloaded FBX model with textures
+source/fox.fbx
+textures/fox_basecolor.png
+textures/fox_normal.png
+textures/fox_roughness.png
+# S | Fox flat | FBX model next to its textures
+fox.fbx
+fox_basecolor.png
+fox_normal.png
+fox_roughness.png
+# S | Miku-like dancer | MMD model
+dancer.pmx
+readme.txt = Do not sell
+tex/skin.png
+tex/hair.png
+face.png
+dress.png
+toon1.bmp
+# S | Castle model | Collada model
+castle.dae = <image><init_from>stone.png</init_from></image>
+stone.png
+roof.png
+wood.png
+# S | Pi case | OpenSCAD design
+case.scad = include <screws.scad>\nimport("logo.stl");
+screws.scad = module screw() {}
+logo.stl
+case.stl
+lid.stl
+photo.jpg
+notes.txt = Print at 0.2
+# S | Amplifier board | KiCad project with paperwork
+amp.kicad_pro
+amp.kicad_sch
+amp.kicad_pcb
+schematic.pdf
+parts.xlsx
+quote.pdf
+photo1.jpg
+photo2.jpg
+# S | Dungeon map | Tiled map
+dungeon.tmx = <tileset firstgid="1" source="walls.tsx"/><image source="floor.png"/>
+floor.png
+walls.png
+doors.png
+# S | House plans | AutoCAD drawings that use each other
+plan.dwg
+base-xref.dwg
+plan.pdf
+elevation.pdf
+logo.png
+quote.docx
+permit.pdf
+# S | Survey analysis | Stata work
+clean.do = use survey.dta, clear
+survey.dta
+survey.xlsx
+codebook.pdf
+results.docx
+# S | Survey report | R Markdown report with data
+report.Rmd = dat <- read.csv("answers.csv")
+answers.csv = a,b
+regions.csv = a,b
+report.html = <p>Report</p>
+report.docx
+# S | Sales dashboard | Tableau workbook with data
+sales.twb = <connection filename='sales.csv'/>
+sales.csv = a,b
+targets.csv = a,b
+regions.xlsx
+# S | Pets dataset | Picture training set with a label list
+labels.csv = file,label\nimages/0001.jpg,cat
+images/000{1-6}.jpg
+# S | Street dataset | COCO picture set
+annotations/instances_train.json = {"images": [{"file_name": "0001.jpg"}]}
+images/000{1-6}.jpg
+# S | Reading list | EndNote library
+My Library.enl
+My Library.Data/PDF/0012345/Otter 2019.pdf
+My Library.Data/sdb/sdb.eni
+chapter1.docx
+chapter2.docx
+summary.pdf
+# S | Biology notebook | OneNote notebook files
+Open Notebook.onetoc2
+Cells.one
+Genes.one
+Plants.one
+# S | My wiki | Zim desktop wiki
+notebook.zim = [Notebook]
+Home.txt = Content-Type: text/x-zim-wiki
+Garden.txt = x
+Garden/Roses.txt = {{./rose.png}}
+Garden/rose.png
+Work.txt = x
+# S | Graph | Logseq notes
+journals/2023_01_0{1-3}.md = - [[Garden]] ![](../assets/rose.png)
+pages/Garden.md = - x
+assets/rose.png
+logseq/config.edn = {}
+# S | Notion export | Notion export with pictures
+Trip ideas 1a2b3c.md = ![photo](Trip%20ideas%201a2b3c/lake.png)
+Trip ideas 1a2b3c/lake.png
+Trip ideas 1a2b3c/Packing 4d5e.md = - socks
+# S | Study notes | Markdown notes with an images folder
+week1.md = ![cell](images/cell.png)
+week2.md = <img src="images/gene.png">
+images/cell.png
+images/gene.png
+# S | Typora notes | Typora note with .assets folder
+Garden.md = ![](Garden.assets/rose.png)
+Garden.assets/rose.png
+# S | Chess paper | LyX document
+paper.lyx = \begin_inset Graphics filename board.png
+board.png
+opening.png
+clock.png
+refs.pdf
+# S | Lantern (2011) | Film with subtitle folder
+Lantern.2011.1080p.mkv
+Subs/2_English.srt = 1
+Subs/3_French.srt = 1
+# S | Kettle (2015) | Film with forced and full language subtitles
+Kettle.2015.mkv
+Kettle.2015.en.forced.srt = 1
+Kettle.2015.English.srt = 1
+# s | Rocket (2012) | Kodi or Jellyfin film folder
+Rocket (2012).mkv
+Rocket (2012).nfo = <movie/>
+Rocket (2012)-poster.jpg
+Rocket (2012)-fanart.jpg
+Rocket (2012)-trailer.mp4
+# S | Road trip music | PLS playlist
+trip.pls = [playlist]\nFile1=Amber Otter.mp3\nFile2=Icy Kettle.mp3\nFile3=Lunar Muffin.mp3
+Amber Otter.mp3
+Icy Kettle.mp3
+Lunar Muffin.mp3
+# S | Party music | XSPF and WPL playlists
+party.xspf = <location>Amber%20Otter.mp3</location>
+party.wpl = <media src="Icy Kettle.mp3"/>
+Amber Otter.mp3
+Icy Kettle.mp3
+Lunar Muffin.mp3
+Tidy Walrus.mp3
+# S | Alte Lieder | M3U playlist in the old Windows encoding
+liste.m3u = LATIN Grüner Otter.mp3\nBlöder Kessel.mp3\nSüßer Löffel.mp3
+Grüner Otter.mp3
+Blöder Kessel.mp3
+Süßer Löffel.mp3
+# S | Playlist folder | Playlists in a folder beside the songs
+Playlists/trip.m3u = ..\Songs\Amber Otter.mp3
+Songs/Amber Otter.mp3
+Songs/Icy Kettle.mp3
+# S | ChatExport_2023-01-05 | Telegram export, long chat
+messages.html = PAD <link href="css/style.css"><img src="photos/photo_1.jpg"><a href="voice_messages/audio_1.ogg"></a>
+photos/photo_1.jpg
+photos/photo_2.jpg
+voice_messages/audio_1.ogg
+css/style.css = body{}
+js/script.js = var a;
+# S | Evernote export | 80 exported notes, each with a resources folder
+Note {01-80}.html = <img src="Note {01-80}.resources/pic.png">
+Note {01-80}.resources/pic.png
+# x | WhatsApp Chat with Robin | WhatsApp chat export
+WhatsApp Chat with Robin.txt = 01/02/2023, 10:00 - Robin: IMG-20230201-WA0001.jpg (file attached)
+IMG-20230201-WA000{1-4}.jpg
+# S | WhatsApp | WhatsApp folder copied from a phone
+Databases/msgstore.db.crypt14
+Media/WhatsApp Images/IMG-20230201-WA000{1-4}.jpg
+Backups/wallpapers.backup
+# S | FileHistory | Windows File History backup
+robin/PC/Configuration/Catalog1.edb
+robin/PC/Configuration/Config1.xml
+robin/PC/Data/C/Users/robin/Documents/letter (2021_01_01 10_00_00 UTC).docx
+robin/PC/Data/C/Users/robin/Documents/plan (2021_01_01 10_00_00 UTC).docx
+# S | Nightly backup | Duplicati backup without encryption
+duplicati-20230101T100000Z.dlist.zip
+duplicati-b0123.dblock.zip
+duplicati-b0456.dblock.zip
+duplicati-i0789.dindex.zip
+# S | Family.photoslibrary | Mac photo library copied to a PC
+database/Photos.sqlite
+originals/0/0A1B.heic
+originals/1/1C2D.heic
+resources/derivatives/0A1B_1.jpg
+# S | Demo.logicx | Mac Logic project copied to a PC
+Alternatives/000/ProjectData
+Media/Audio Files/voice.wav
+Media/Audio Files/guitar.wav
+Resources/ProjectInformation.plist
+# S | Garden wedding shoot | Capture One edits beside photos
+IMG_{1001-1006}.jpg
+CaptureOne/Settings/IMG_1001.jpg.cos
+CaptureOne/Cache/Thumbnails/IMG_1001.jpg.cot
+# S | All photos | digiKam database beside photos
+digikam4.db
+thumbnails-digikam.db
+IMG_{1001-1006}.jpg
+2019/IMG_{2001-2004}.jpg
+# x | iPhone photos | Live photos and iPhone edits
+IMG_{0001-0006}.HEIC
+IMG_{0001-0006}.MOV
+IMG_0003.AAE
+# S | Company accounts | QuickBooks company file among PDFs
+Otter Ltd.qbw
+Otter Ltd.qbw.tlg
+Otter Ltd.qbw.nd
+statement{1-9}.pdf
+# S | Scanner setup | Installer with an MSI beside it
+setup.exe
+ScannerSuite.msi
+# S | Office tools setup | Installer with a Files folder
+Setup.exe
+Files/Suite.msi
+Files/Guide.pdf
+Files/Licence.rtf
+# S | Hotkeys | AutoHotkey script that looks for pictures
+farm.ahk = ImageSearch, x, y, 0, 0, 1920, 1080, button.png
+button.png
+menu.png
+close.png
+ok.png
+# S | Timelapse frames | Numbered frames for a video
+frame_{0001-0040}.png
+# S | wp-content | WordPress uploads backup
+index.php = <?php // Silence is golden.
+uploads/2021/05/bread.jpg
+uploads/2021/05/cake.jpg
+themes/bakery/style.css = /* Theme Name: Bakery */
+themes/bakery/functions.php = <?php
+themes/bakery/screenshot.png
+# S | Sleepy town | Ren'Py source without images named
+game/script.rpy = label start:
+game/options.rpy = define config.name = "x"
+game/images/robin happy.png
+game/images/robin sad.png
+# S | Greenhouse | Processing sketch
+Greenhouse.pde = PImage p; p = loadImage("leaf.png");
+data/leaf.png
+data/pot.png
+# S | ULUS10000DATA00 | PSP saved game
+PARAM.SFO
+DATA.BIN
+ICON0.PNG
+PIC1.PNG
+# S | homebrew | Wii homebrew app
+boot.dol
+meta.xml = <app/>
+icon.png
+# S | Skyrim retexture | Loose texture mod
+textures/armor/iron/cuirass.dds
+textures/armor/iron/cuirass_n.dds
+meshes/armor/iron/cuirass.nif
+readme.txt = Copy into Data
+# S | Unity web build | Unity WebGL build
+index.html = <script src="Build/game.loader.js"></script><link href="TemplateData/style.css">
+Build/game.loader.js = var a;
+Build/game.data
+Build/game.wasm
+TemplateData/style.css = body{}
+TemplateData/logo.png
+# S | Lab 4 | C++ homework reading a file given on the command line
+main.cpp = #include "tree.h"\nint main(int c, char** v) { open(v[1]); }
+tree.h = struct tree;
+tree.cpp = #include "tree.h"
+input1.txt = 5 4 3
+input2.txt = 1 2 3
+brief.pdf
+# S | Shapes | BlueJ project
+package.bluej
+Circle.java = public class Circle extends Shape {}
+Shape.java = public class Shape {}
+README.TXT = Shapes
+# S | Shop system | Visual Basic 6 project
+Shop.vbp = Form=main.frm
+main.frm
+helpers.bas
+stock.mdb
+logo.bmp
+# S | Interview clips | ELAN transcripts naming their recordings
+talk1.eaf = <MEDIA_DESCRIPTOR RELATIVE_MEDIA_URL="./talk1.mp4"/>
+talk1.mp4
+talk2.mp4
+consent.pdf
+notes.docx
+# S | Kindle | Kindle books with reading positions
+documents/Amber Tale.azw3
+documents/Amber Tale.sdr/Amber Tale.azw3f
+documents/Icy Tale.azw3
+# S | Edited holiday | darktable edits
+IMG_1.CR2
+IMG_1.CR2.xmp = <x/>
+IMG_2.CR2
+IMG_2.CR2.xmp = <x/>
+# S | Calibre Library | Calibre library
+metadata.db
+Robin Example/Amber Tale (1)/Amber Tale.epub
+Robin Example/Amber Tale (1)/cover.jpg
+Robin Example/Amber Tale (1)/metadata.opf
+# S | iTunes | iTunes library
+iTunes Library.itl
+iTunes Library Extras.itdb
+iTunes Music Library.xml = <plist/>
+iTunes Media/Music/Robin/Amber/01 Otter.mp3
+# S | Pocket game | Godot export
+pocket.exe
+pocket.pck
+# S | Tiny tale | GameMaker project
+Tiny tale.yyp
+sprites/hero/hero.yy
+sprites/hero/frame.png
+options/main/options_main.yy
+# S | Photo backup PC | robocopy script with a list file
+copy.bat = robocopy src dst /if list.txt
+list.txt = a
+# S | Bot | Discord bot with a sounds folder
+bot.py = import discord\nSOUNDS = Path(__file__).parent / 'sounds'
+sounds/airhorn.mp3
+sounds/drum.mp3
+# S | Firmware | Router firmware with a flashing tool
+flash.exe
+router_v2.bin
+guide.pdf
+# S | Extension pack | Icon theme with index
+index.theme = [Icon Theme]
+48/folder.png
+48/file.png
+# O | Comics | Comic books
+Amber Hero {01-06}.cbz
+Icy Hero 01.cbr
+# O | Audiobooks | Audiobooks
+Amber Tale.m4b
+Icy Tale.m4b
+Lunar Tale.m4b
+# O | Camcorder 2010 | Camcorder clips
+0000{1-6}.MTS
+# o | TV recordings | Recorded TV
+news.ts
+quiz.ts
+film.ts
+# O | Old camera | Photos with odd endings
+beach{1-3}.jfif
+cat{1-3}.jfif
+dog.jpg
+# O | Drawings | Paint program pictures
+fox.kra
+owl.xcf
+cat.clip
+cat.png
+# O | Sheet music | Scores and tabs
+Amber Song.mscz
+Icy Song.mscz
+Lunar Song.gp5
+Lunar Song.pdf
+# O | E-invoices | Invoices as PDF and XML
+Invoice {101-105}.pdf
+Invoice {101-105}.xml = <Invoice/>
+# O | Bank | Bank downloads
+2023-0{1-4}.ofx
+2023-0{1-4}.qif
+summary.xlsx
+# O | GoPro day | GoPro clips
+GX01000{1-4}.MP4
+GX01000{1-4}.THM
+GX01000{1-4}.LRV
+# O | Old Downloads | Old downloads with an exe and folders called Music and Images
+putty.exe
+Invoice {1-9}.pdf
+photo{1-9}.jpg
+Music/song.mp3
+Images/cat.jpg
+# O | Geography | School folder with an exe and a Maps folder
+quiz-tool.exe
+essay{1-6}.docx
+slides{1-6}.pptx
+Maps/europe.pdf
+Maps/asia.pdf
+# O | Save | Folder called Save, to keep things
+Recipes/soup.pdf
+Recipes/cake.pdf
+Letters/bank.docx
+# o | Uni year 2 | Courses, one called css
+css/week1.css = body{}
+css/lecture1.pdf
+Maths/lecture{1-4}.pdf
+History/essay.docx
+timetable.pdf
+# O | Assignment brief | Coursework with a Requirements.txt
+Requirements.txt = Write 2000 words
+Report.docx
+# O | USB stick | Photos copied from a stick with autorun.inf
+autorun.inf = [autorun]\nicon=stick.ico
+IMG_{1-8}.jpg
+letter.docx
+# O | Survey data | SPSS data files
+survey2021.sav = $FL2@(#) SPSS DATA FILE
+survey2022.sav = $FL2@(#) SPSS DATA FILE
+codebook.pdf
+# O | Runs | Exercise tracks
+run{1-6}.gpx
+ride{1-3}.fit
+# O | Flyers | Publisher and Visio files
+flyer.pub
+poster.pub
+chart.vsdx
+# O | Lecture notes | Lecture notes with one code example
+week{1-8}.pdf
+example.py = print('hello')
+# O | Holiday 2022 | Photos with small extras
+IMG_{1-9}.jpg
+clip.mp4
+.nomedia
+map.kml
+# O | Songs of 2020 | Album with cover
+01 Otter.mp3
+02 Kettle.mp3
+03 Walrus.mp3
+cover.jpg
+# O | Taxes | Tax papers
+return{2019-2022}.pdf
+letter.docx
+receipt.jpg
+return.tax2022
+# O | Scans | Scans and contracts with a signature
+contract.pdf
+contract.pdf.p7s
+scan{1-5}.pdf
+# O | Subtitles | Loose subtitles
+Amber.srt = 1
+Icy.ass = 1
+Lunar.ass = 1
+# O | Google files | Google Drive shortcuts
+Budget.gsheet = {}
+Letter.gdoc = {}
+Trip.gdoc = {}
+# O | House drawings | Drawings from an architect
+ground.dwg
+first.dwg
+roof.dwg
+# O | Zoom | Zoom meeting recording
+video1234.mp4
+audio1234.m4a
+chat.txt = hello
+# R | Tiny Farm | Unity project picked as the root itself
+Assets/Music/intro.mp3
+Assets/Pictures/title.png
+ProjectSettings/ProjectVersion.txt = m_EditorVersion: 2021.3
+# R | Amber Quest | Unity game picked as the root itself
+Amber Quest.exe
+UnityPlayer.dll
+Amber Quest_Data/level0
+Soundtrack/theme1.mp3
+Soundtrack/theme2.mp3
+# R | Phone shop | Node project picked as the root itself
+package.json = {}
+server.js = require('express')
+public/pictures/hero.png
+public/pictures/logo.png
+# S | Long article | Web page whose pictures are named after the first 64 KB
+article.html = PAD <img src="pictures/a.png"><img src="pictures/b.png">
+pictures/a.png
+pictures/b.png
+# S | Tkinter tool | Python app with an assets folder beside three documents
+tool.py = ICON = os.path.join(BASE, "assets", "icon.png")
+manual.pdf
+notes.docx
+example.xlsx
+todo.txt = x
+assets/icon.png
+assets/save.png
+# S | Express site | Node server without package.json
+server.js = app.use(express.static('public')); res.render('home')
+public/home.html = <p>Hi</p>
+public/pictures/hero.png
+views/home.ejs = <p>Hi</p>
+# S | Matlab lab | MATLAB scripts with data in a folder
+run_all.m = files = dir(fullfile('data','*.csv'));
+data/run{1-4}.csv = 1,2
+report.docx
+# S | Anime | Series with outside dub and subtitle folders
+Otter Show - 0{1-6}.mkv
+Rus Sound/Otter Show - 0{1-6}.mka
+Rus Subs/Otter Show - 0{1-6}.ass = x
+# S | Cooking show | Episodes with subtitles in a full language name
+Show.S01E0{1-4}.mkv
+Show.S01E0{1-4}.Spanish.srt = 1
+# S | Book in sound | MP3 audiobook with PLS and pictures
+Part {01-03}.mp3
+book.pls = [playlist]\nFile1=Part 01.mp3\nFile2=Part 02.mp3\nFile3=Part 03.mp3
+cover.jpg
+# s | Old PC game | DOS-style game with a folder of parts and only a BAT
+start.bat = cd game\ngame.com
+game/GAME.COM
+game/LEVELS.DAT
+manual.txt = Press a key
+manual.pdf
+box.jpg
+map.jpg
+# S | CapCut draft | CapCut draft with its media
+draft_content.json = {}
+draft_meta_info.json = {}
+draft_cover.jpg
+clip{1-8}.mp4
+# S | Magazine page | Affinity Publisher file with linked pictures
+page.afpub
+Links/cover.jpg
+Links/badge.png
+draft.pdf
+text.docx
+photo.jpg
+# S | Poster | Scribus file with pictures
+poster.sla = <PAGEOBJECT PFILE="tree.jpg"/>
+tree.jpg
+sky.jpg
+poster.pdf
+# S | Movie parity | PAR2 repair files beside parts of a film
+film.mkv
+film.mkv.par2
+film.mkv.vol00+01.par2
+film.nfo = x
+# S | FiveM car | FiveM resource
+fxmanifest.lua = files { 'data/*.meta' }
+stream/car.yft
+stream/car.ytd
+data/vehicles.meta = <x/>
+html/pictures/dial.png
+# S | Civ map pack | Paradox-style mod
+descriptor.mod = name="Maps"
+gfx/flags/red.png
+events/start.txt = namespace = start
+# S | Anki backup | Anki profile folder
+User 1/collection.anki2
+User 1/collection.media/heart.jpg
+User 1/collection.media/lung.jpg
+prefs21.db
+# S | Sprite work | Texture atlas with other pictures
+hero.atlas = hero.png
+hero.skel
+hero.png
+hero2.png
+boss.png
+preview.gif
+# S | Foundry world | Foundry VTT world
+world.json = {"id": "x"}
+data/actors.db
+scenes/cave.jpg
+# S | Slides with video | Help files split over folders with no files on top
+project/chapter1/text.adoc = image::../pictures/a.png[]
+project/pictures/a.png
+# O | Meeting notes | Meeting notes with one JSON export
+notes{1-4}.docx
+export.json = {}
+# O | Edited photos | JPGs with XMP ratings
+IMG_{1-5}.jpg
+IMG_{1-5}.xmp = <x/>
+# O | Phone pictures 2021 | iPhone edits in every photo
+IMG_{1-4}.HEIC
+IMG_{1-4}.AAE
+# O | Work papers | One setup file with a config among papers
+printer-setup.exe
+notes{1-8}.docx
+vpn.ovpn
+# o | Languages | Language homework with a dictionary exe
+dictionary.exe
+languages/french.docx
+languages/german.docx
+essay.docx
+list.docx
+# O | Talks by Dr.Max | Folder that has a subfolder with a dot in its name
+Dr.Max/talk1.pdf
+Dr.Max/talk2.pdf
+intro.pdf
+# O | Holiday clips | Mixed MOV and AVCHD
+beach.mov
+0001.m2ts
+0002.m2ts
+# O | Old letters | Letters from old word processors
+aunt.wps
+bank.wpd
+uncle.wps
+# O | Medical | Papers and a scan disc file
+letter.pdf
+result.pdf
+IMG0001.dcm
+# O | Garden plans | SketchUp drawings
+shed.skp
+patio.skp
+# O | Films | Films with NFO
+Amber (2001).mkv
+Icy (2002).mkv
+Lunar (2003).mp4
+# O | Keys and forms | Forms with an exe viewer
+viewer.exe
+form{1-15}.pdf
+# O | Coding course | PDFs with exercises
+lecture{1-6}.pdf
+exercise1.py = print(1)
+# o | Homework | One LaTeX homework
+homework.tex = \documentclass{article}
+homework.pdf
+# S | Autumn song | Cubase project
+Autumn song.cpr
+Autumn song.bak
+Audio/Vocal_01.wav
+Audio/Vocal_02.wav
+Audio/Bass_01.wav
+Images/Vocal_01.peak
+~Autumn song mix 3.mp3
+# S | Band demo session | Pro Tools session
+Band demo.ptx
+WaveCache.wfm
+Audio Files/Kick_01.wav
+Audio Files/Snare_01.wav
+Audio Files/Gtr L_02.wav
+Session File Backups/Band demo.bak.001.ptx
+# S | School play video | Kdenlive project beside its clips
+play.kdenlive = <mlt><producer id="1"><property name="resource">act1.mp4</property></producer><producer id="2"><property name="resource">act2.mp4</property></producer></mlt>
+act1.mp4
+act2.mp4
+title.png
+applause.mp3
+# S | Fishing trip edit | Shotcut project
+trip.mlt = <mlt><producer><property name="resource">clips/boat.mp4</property></producer><producer><property name="resource">clips/lake.mp4</property></producer></mlt>
+clips/boat.mp4
+clips/lake.mp4
+clips/catch.mp4
+~trip final.mp4
+# S | Logo intro | After Effects project
+Logo intro.aep
+(Footage)/logo.ai
+(Footage)/whoosh.wav
+(Footage)/smoke.mov
+~Output/Logo intro.mp4
+# S | Training screencast | Camtasia project folder
+lesson1.tscproj = {"title":"","sourceBin":[{"id":1,"src":"./recording.trec"}]}
+recording.trec
+intro.png
+voice.m4a
+# S | Orders database | Access database split in front and back
+Orders.accdb
+Orders_be.accdb
+~price list 2021.pdf
+~how to use.docx
+# S | Village footpaths | QGIS project with its layers
+footpaths.qgz
+paths.geojson = {"type":"FeatureCollection","features":[]}
+houses.gpkg
+background.tif
+~map for council.pdf
+# S | Aerial photos 2018 | Georeferenced images with world files
+sheet_nw.tif
+sheet_nw.tfw = 0.25
+sheet_nw.tif.aux.xml = <PAMDataset/>
+sheet_ne.tif
+sheet_ne.tfw = 0.25
+sheet_ne.tif.aux.xml = <PAMDataset/>
+# S | Bike trailer | Inventor assembly
+Trailer.iam
+Frame.ipt
+Axle.ipt
+Hitch.ipt
+Trailer.idw
+~Trailer drawing.pdf
+# S | Workbench | FreeCAD parts and an assembly
+assembly.FCStd
+leg.FCStd
+top.FCStd
+drawer.FCStd
+assembly.FCStd1
+# S | Power supply sim | LTspice circuit with its own models
+psu.asc = Version 4\nSHEET 1 880 680\nTEXT 40 40 Left 2 !.include opamp.lib
+opamp.lib = .subckt opamp 1 2 3
+opamp.asy = Version 4\nSymbolType CELL
+psu.plt = [Transient Analysis]
+psu.raw
+# S | Conveyor control | LabVIEW project
+Conveyor.lvproj = <?xml version='1.0'?><Project Type="Project"><Item Name="Main.vi" URL="../Main.vi"/></Project>
+Conveyor.lvlps = [ProjectWindow_Data]
+Main.vi
+Read Sensor.vi
+Motor State.ctl
+# S | Pendulum | Simulink model with a start script
+pendulum.slx
+init_params.m = load('params.mat');\nL = 0.5;
+params.mat
+~report.docx
+# S | Bird counts | RStudio project
+Bird counts.Rproj = Version: 1.0
+.Rhistory = library(dplyr)
+analysis.R = library(readr)\ncounts <- read_csv("data/counts.csv")\nsites <- read_csv("data/sites.csv")
+data/counts.csv = site,n
+data/sites.csv = site,lat
+plots/by_month.png
+~draft paper.docx
+# S | Patient survey | SPSS data with a syntax file
+survey.sav = $FL2@(#) SPSS DATA FILE
+recode.sps = GET FILE='survey.sav'.\nRECODE age (LO THRU 30=1).
+output1.spv
+~questionnaire.docx
+# S | Shop stock tool | C# program
+StockTool.sln = Microsoft Visual Studio Solution File, Format Version 12.00
+StockTool/StockTool.csproj = <Project Sdk="Microsoft.NET.Sdk"></Project>
+StockTool/Program.cs = using System;
+StockTool/Form1.cs = public partial class Form1 {}
+StockTool/Resources/logo.png
+StockTool/bin/Debug/StockTool.exe
+# S | Shopping list app | Android Studio project
+build.gradle = plugins { id 'com.android.application' }
+settings.gradle = include ':app'
+gradlew = #!/bin/sh
+gradlew.bat = @rem Gradle
+app/build.gradle = android { }
+app/src/main/AndroidManifest.xml = <manifest/>
+app/src/main/java/com/example/list/MainActivity.kt = package com.example.list
+app/src/main/res/drawable/cart.png
+app/src/main/res/mipmap-hdpi/ic_launcher.png
+# S | link-checker | Go program
+go.mod = module example.com/linkchecker
+main.go = package main\nimport "os"
+main_test.go = package main
+testdata/page.html = <a href="x">x</a>
+testdata/sample.txt = hello
+# S | family blog | Hugo site
+hugo.toml = baseURL = 'https://example.org/'
+content/posts/first-day.md = ---\ntitle: First day\n---\n![](/img/park.jpg)
+content/posts/new-bike.md = ---\ntitle: New bike\n---
+static/img/park.jpg
+static/img/bike.jpg
+themes/plain/theme.toml = name = "plain"
+# S | tool docs | Sphinx documentation
+conf.py = project = 'Tool'\nextensions = []
+index.rst = Tool\n====\n.. image:: images/window.png
+install.rst = Install\n=======
+make.bat = sphinx-build
+images/window.png
+# S | home server | Docker compose setup
+docker-compose.yml = services:\n  web:\n    image: nginx\n    volumes:\n      - ./site:/usr/share/nginx/html\n      - ./nginx.conf:/etc/nginx/nginx.conf
+.env = PORT=80
+nginx.conf = events {}
+site/index.html = <img src="cat.png">
+site/cat.png
+# S | December newsletter email | HTML email template with images
+newsletter.html = <table><tr><td><img src="img/header.png"></td></tr><tr><td><img src="img/offer.jpg"></td></tr></table>
+img/header.png
+img/offer.jpg
+img/facebook.png
+~text from Mia.docx
+# S | facebook-robinexample | Facebook data download
+index.html = <a href="your_posts/your_posts_1.html">Your posts</a>
+your_posts/your_posts_1.html = <img src="../posts/media/Mobileuploads_x/1001.jpg">
+posts/media/Mobileuploads_x/1001.jpg
+posts/media/Mobileuploads_x/1002.jpg
+messages/inbox/mia_abc/message_1.html = <img src="photos/2001.jpg">
+messages/inbox/mia_abc/photos/2001.jpg
+# S | Photos from 2019 | Google Takeout photos with their data files
+IMG_20190501_101112.jpg
+IMG_20190501_101112.jpg.json = {"title":"IMG_20190501_101112.jpg","photoTakenTime":{"timestamp":"1"}}
+IMG_20190502_090909.jpg
+IMG_20190502_090909.jpg.json = {"title":"IMG_20190502_090909.jpg"}
+VID_20190503_121212.mp4
+VID_20190503_121212.mp4.json = {"title":"VID_20190503_121212.mp4"}
+metadata.json = {"title":"Photos from 2019"}
+# S | 00008030-001A2B3C4D5E6F70 | iPhone backup
+Manifest.db
+Manifest.plist
+Info.plist = <plist/>
+Status.plist
+3d/3d0d7e5fb2ce288813306e4d4636395e047a3d28
+7c/7c7fba66680ef796b916b067077cc246adacf01d
+# S | Our survival world | Minecraft world folder
+level.dat
+level.dat_old
+session.lock
+icon.png
+region/r.0.0.mca
+region/r.-1.0.mca
+playerdata/3f2a.dat
+data/villages.dat
+# S | Cozy textures | Minecraft resource pack, unpacked
+pack.mcmeta = {"pack":{"pack_format":9,"description":"Cozy"}}
+pack.png
+assets/minecraft/textures/block/stone.png
+assets/minecraft/textures/block/oak_planks.png
+assets/minecraft/sounds/ambient/cave1.ogg
+# S | Asteroid thing | LOVE game source
+main.lua = function love.load() ship = love.graphics.newImage("gfx/ship.png") end
+conf.lua = function love.conf(t) t.title = "Asteroid" end
+gfx/ship.png
+gfx/rock.png
+sfx/boom.wav
+# S | Better Chests | Stardew Valley mod
+manifest.json = {"Name":"Better Chests","UniqueID":"someone.BetterChests","EntryDll":"BetterChests.dll"}
+BetterChests.dll
+BetterChests.pdb
+config.json = {}
+assets/chest.png
+i18n/default.json = {}
+# S | Sims mods | Sims 4 Mods folder
+Resource.cfg = Priority 500\nPackedFile *.package
+better_sofa.package
+autumn_hair.package
+time_control.package
+time_control.ts4script
+time_control_settings.cfg = x
+# S | GBA | Game Boy Advance ROMs with saves
+Amber Quest.gba
+Amber Quest.sav
+Icy Racer.gba
+Icy Racer.sav
+Lunar Farm.gba
+Lunar Farm.sgm
+# S | Kart legend (PS1) | PlayStation game with several tracks
+Kart legend.cue = FILE "Kart legend (Track 1).bin" BINARY\nFILE "Kart legend (Track 2).bin" BINARY
+Kart legend (Track 1).bin
+Kart legend (Track 2).bin
+# S | Warm strings | Kontakt instrument
+Warm strings.nki
+Warm strings.nkr
+Samples/str_C3.ncw
+Samples/str_E3.ncw
+Samples/str_G3.ncw
+~Manual.pdf
+# S | Karaoke | Karaoke songs, sound and words
+Amber Otter - Rain.mp3
+Amber Otter - Rain.cdg
+Icy Kettle - Snow.mp3
+Icy Kettle - Snow.cdg
+Lunar Muffin - Sun.mp3
+Lunar Muffin - Sun.cdg
+# S | Tidy Walrus - Live 1994 [FLAC] | One long FLAC with a cue sheet
+Tidy Walrus - Live 1994.flac
+Tidy Walrus - Live 1994.cue = PERFORMER "Tidy Walrus"\nFILE "Tidy Walrus - Live 1994.flac" WAVE\n  TRACK 01 AUDIO
+Tidy Walrus - Live 1994.log = Exact Audio Copy
+~folder.jpg
+# S | School concert disc | Blu-ray copy
+BDMV/index.bdmv
+BDMV/MovieObject.bdmv
+BDMV/PLAYLIST/00000.mpls
+BDMV/CLIPINF/00000.clpi
+BDMV/STREAM/00000.m2ts
+CERTIFICATE/id.bdmv
+# S | DJ stick | USB stick made by rekordbox
+PIONEER/rekordbox/export.pdb
+PIONEER/USBANLZ/P001/0001/ANLZ0000.DAT
+PIONEER/DEVSETTING.DAT
+Contents/Icy Kettle/Remixes/Snow.mp3
+Contents/Tidy Walrus/Live/Tune.mp3
+# S | Kitchen render | Cinema 4D scene with textures
+kitchen.c4d
+tex/marble.jpg
+tex/oak.jpg
+tex/steel_normal.png
+~render_final.png
+# S | Robot walk | Maya project
+workspace.mel = workspace -fr "scene" "scenes";
+scenes/robot_v3.mb
+sourceimages/robot_body.png
+sourceimages/robot_eye.png
+cache/nCache/robot.xml = <x/>
+# S | Old lamp model | glTF model from the web
+scene.gltf = {"buffers":[{"uri":"scene.bin"}],"images":[{"uri":"textures/lamp_baseColor.png"}]}
+scene.bin
+textures/lamp_baseColor.png
+textures/lamp_normal.png
+license.txt = CC-BY
+# S | Fair leaflet | Illustrator file packaged with links and fonts
+Fair leaflet.ai
+Links/tent.jpg
+Links/band.jpg
+Fonts/Lato-Regular.ttf
+~Fair leaflet Report.txt = Fonts: Lato
+~Fair leaflet print.pdf
+# S | Garden book epub | E-book being edited, unpacked
+mimetype = application/epub+zip
+META-INF/container.xml = <container/>
+OEBPS/content.opf = <package/>
+OEBPS/toc.ncx = <ncx/>
+OEBPS/Text/chapter1.xhtml = <img src="../Images/rose.jpg"/>
+OEBPS/Images/rose.jpg
+OEBPS/Styles/style.css = p{}
+# S | Fire safety course | E-learning package
+imsmanifest.xml = <manifest/>
+story.html = <script src="html5/lib/scripts/app.min.js"></script>
+html5/lib/scripts/app.min.js = var a;
+story_content/slide1.png
+story_content/voice1.mp3
+# S | Moorland walk raws | RawTherapee edits beside photos
+DSCF1201.RAF
+DSCF1201.RAF.pp3 = [Version]
+DSCF1202.RAF
+DSCF1202.RAF.pp3 = [Version]
+DSCF1203.RAF
+DSCF1203.RAF.pp3 = [Version]
+# S | Orion nebula | Astrophotography stacking set
+lights/light_{001-005}.fits
+darks/dark_{001-003}.fits
+flats/flat_{001-003}.fits
+orion.dssfilelist = DSS file list\nCHECKED TYPE FILE\n1 light lights\light_001.fits
+~orion_final.tif
+# S | Knee scan CD | Hospital disc with DICOM pictures
+DICOMDIR
+DICOM/PA000001/ST000001/SE000001/IM00000{1-4}
+VIEWER/viewer.exe
+autorun.inf = [autorun]\nopen=VIEWER\viewer.exe
+# S | Sample 14 NMR | Bruker NMR measurement
+fid
+acqus = ##TITLE= Parameter file
+pulseprogram = ;zg30
+pdata/1/1r
+pdata/1/procs = ##TITLE= Parameter file
+# S | Yeast reads | DNA reads with index files
+sample1.bam
+sample1.bam.bai
+sample2.bam
+sample2.bam.bai
+yeast.fa = >chr1
+yeast.fa.fai = chr1 230218
+# S | Bracket stress test | ANSYS Workbench project
+bracket.wbpj
+bracket_files/dp0/SYS/MECH/file.rst
+bracket_files/dp0/SYS/ENGD/EngineeringData.xml = <x/>
+bracket_files/user_files/load.csv = t,f
+# S | Family tree | GEDCOM tree that points at pictures
+tree.ged = 0 HEAD\n1 GEDC\n0 @I1@ INDI\n1 OBJE\n2 FILE media/grandpa.jpg
+media/grandpa.jpg
+media/wedding1932.jpg
+media/farmhouse.jpg
+# S | Household money | Quicken data files
+Household.QDF
+Household.QEL
+Household.QPH
+Household.IDX
+~statement march.pdf
+# S | Thunderbird profile copy | Copy of a mail program's profile
+prefs.js = user_pref("mail.x", 1);
+key4.db
+logins.json = {}
+abook.sqlite
+Mail/Local Folders/Inbox
+Mail/Local Folders/Inbox.msf
+Mail/Local Folders/Sent
+Mail/Local Folders/Sent.msf
+# S | Private vault | Cryptomator vault
+vault.cryptomator
+masterkey.cryptomator = {"version":999}
+d/AB/CDEFGHIJKL/x1y2.c9r
+d/MN/OPQRSTUVWX/z3w4.c9r
+# S | Old laptop archive | Archive split into numbered parts
+laptop.7z.001
+laptop.7z.002
+laptop.7z.003
+# S | The Lighthouse.scriv | Scrivener novel
+The Lighthouse.scrivx = <ScrivenerProject/>
+Files/Data/1A2B-3C/content.rtf = {\rtf1 It was dark}
+Files/Data/4D5E-6F/content.rtf = {\rtf1 The boat}
+Files/version.txt = 23
+Settings/ui.plist
+# S | German-English dictionary | StarDict dictionary
+de-en.ifo = StarDict's dict ifo file
+de-en.idx
+de-en.dict.dz
+de-en.syn
+# S | Hard hats | YOLO training pictures with labels
+data.yaml = train: images/train\nval: images/val\nnames: [hat, head]
+images/train/site{01-04}.jpg
+images/val/site05.jpg
+labels/train/site{01-04}.txt = 0 0.5 0.5 0.1 0.1
+labels/val/site05.txt = 0 0.5 0.5 0.1 0.1
+# S | tiny-writer-7b | Language model files
+config.json = {"architectures":["X"]}
+tokenizer.json = {}
+tokenizer_config.json = {}
+model-00001-of-00002.safetensors
+model-00002-of-00002.safetensors
+model.safetensors.index.json = {"weight_map":{}}
+~README.md = # tiny-writer
+# S | Wifi driver | Driver to pick by hand in Device Manager
+netwx64.inf = [Version]\nSignature="$Windows NT$"
+netwx64.sys
+netwx64.cat
+# S | Barn survey | Metashape project from a drone
+barn.psx = <document path="{projectname}.files/project.zip"/>
+barn.files/project.zip
+barn.files/0/chunk.zip
+photos/DJI_{0101-0106}.JPG
+~barn_report.pdf
+# O | Biology A-level | Student notes and worksheets
+Cell structure.docx
+Cell structure (1).docx
+Enzymes worksheet.pdf
+past paper 2019.pdf
+past paper 2019 mark scheme.pdf
+flashcards.txt = mitochondria - makes energy
+IMG_4410.jpg
+Topic 4/Photosynthesis.pptx
+Topic 4/leaf diagram.png
+Topic 4/graph.xlsx
+# O | dissertation stuff | Student's drafts and sources
+draft1.docx
+draft2 with comments.docx
+draft FINAL.docx
+interview Mia.m4a
+interview Tom.m4a
+transcript Mia.docx
+Sources/Otter 2014.pdf
+Sources/Kettle and Walrus 2018.pdf
+Sources/refs.ris = TY  - JOUR
+results.xlsx
+# O | Kids school | Parent's papers
+school calendar 2023.pdf
+trip consent form.docx
+lunch menu.pdf
+Nativity play.mov
+class photo.jpg
+report card Leo.pdf
+Homework/spelling list.docx
+Homework/volcano poster.png
+Homework/maths sheet.pdf
+desktop.ini = [.ShellClassInfo]\nIconIndex=3
+# O | Baby | Baby pictures and papers
+20220301_081500.jpg
+20220301_081533.jpg
+20220304_190211.mp4
+birth certificate scan.pdf
+vaccination dates.xlsx
+Scan pictures/scan 20 weeks.png
+name ideas.txt = Robin, Sam, Alex
+# O | HR | Office papers
+Holiday request form.docx
+Handbook v3.pdf
+Org chart.vsdx
+Payslips/Payslip Jan.pdf
+Payslips/Payslip Feb.pdf
+Payslips/Payslip Mar.pdf
+~$Handbook v3.docx
+interview questions.docx
+staff.csv = name,start
+# O | Q3 review | Office presentations and numbers
+Q3 deck v1.pptx
+Q3 deck v2 (Anna edits).pptx
+numbers.xlsx
+numbers copy.xlsx
+RE Q3 numbers.msg
+FW logo.eml = Subject: logo
+logo_new.svg = <svg/>
+logo_new.png
+# O | Smith wedding | Photographer's camera files, RAW with JPG
+_DSC{0401-0406}.NEF
+_DSC{0401-0406}.JPG
+contract signed.pdf
+shot list.docx
+# o | Client galleries | Photographer's finished jobs
+Baker family/web/baker-{01-05}.jpg
+Baker family/print/baker-{01-05}.tif
+Harbour event/harbour-{01-04}.jpg
+price list.pdf
+Presets/warm film.xmp = <x:xmpmeta/>
+Presets/BW soft.lrtemplate = s = {}
+# O | Portrait edits | Photoshop files and exports
+mia.psd
+mia_final.jpg
+mia_final_insta.jpg
+tom.psd
+tom_v2.psd
+tom_final.jpg
+brushes.abr
+# O | Guitar | Guitarist's tabs and practice recordings
+Amber song tab.pdf
+Rain intro.gp5
+Rain intro slow.mp3
+practice monday.m4a
+chords.docx
+lesson 3.mp4
+backing track Am.mp3
+# O | Choir | Choir scores and part recordings
+Winter carol.pdf
+Winter carol - alto.mp3
+Winter carol - tenor.mp3
+Winter carol - bass.mp3
+Winter carol.mid
+rehearsal dates.docx
+Concert 2022/programme.pdf
+Concert 2022/recording.wav
+Concert 2022/poster.jpg
+# O | Beats exported | Finished beats by a bedroom producer
+beat 90bpm.wav
+beat 90bpm.mp3
+sad piano v2.wav
+trap thing.mp3
+cover art.png
+beat list.txt = beat 90bpm - sold
+Stems for Leo/drums.wav
+Stems for Leo/bass.wav
+Stems for Leo/keys.wav
+# O | Game screenshots | Gamer's screenshots and clips
+Screenshot 2023-04-01 21.10.11.png
+Screenshot 2023-04-02 20.01.54.png
+2023-05-06 21-33-10.mkv
+funny crash.mp4
+20230701192255_1.jpg
+20230702180111_1.jpg
+base layout idea.png
+Clips/best goal.mp4
+Clips/fail.mp4
+# O | Minecraft ideas | Pictures and notes about a game
+castle idea.jpg
+castle idea 2.jpg
+redstone door.png
+seeds.txt = 12345 village near spawn
+server rules.docx
+tour.mp4
+# O | Knitting | Patterns and photos
+Cable scarf pattern.pdf
+Baby hat.pdf
+Baby hat finished.jpg
+yarn list.xlsx
+Mittens/chart.png
+Mittens/pattern.docx
+Mittens/how to thumb.mp4
+# O | Embroidery | Machine embroidery designs
+rose.pes
+rose.jpg
+butterfly.dst
+butterfly.pes
+alphabet.zip
+thread colours.pdf
+# O | Cricut | Cutting machine designs
+Happy birthday.svg = <svg/>
+Happy birthday.png
+Happy birthday.dxf
+mug leaf.svg = <svg/>
+mug leaf.png
+Font - Lazy Day.ttf
+licence.pdf
+# O | 3D printing | Models and print files
+benchy.stl
+benchy.gcode
+phone stand.stl
+phone stand v2.stl
+phone stand v2.3mf
+Dragon/dragon.stl
+Dragon/photo of print.jpg
+Dragon/LICENSE.txt = CC BY
+settings that work.txt = 210 degrees
+# O | Woodwork | Plans and photos
+shed plan.pdf
+shed plan sketch.jpg
+bench.skp
+cut list.xlsx
+IMG_2231.jpg
+IMG_2232.jpg
+router speeds.png
+# o | Family tree papers | Retired person's family history
+1911 census.jpg
+Grandad war record.pdf
+birth Ada Example 1893.pdf
+tree.ged = 0 HEAD\n1 SOUR EXAMPLE\n0 @I1@ INDI\n1 NAME Ada /Example/
+letter from aunt Joan.docx
+Old photos/farm.tif
+Old photos/farm (2).tif
+Old photos/unknown man.jpg
+# O | Allotment | Retired gardener
+planting plan 2021.xls
+planting plan 2022.xls
+tomatoes.jpg
+minutes of AGM.doc
+newsletter spring.pub
+rules.pdf
+Pictures/bean{1-5}.jpg
+Pictures/shed door.jpg
+# O | Slides scanned | Scanned old slides, numbered
+slide{001-040}.jpg
+list of slides.docx
+# O | Letters 1998 | Old letters
+Bank.wpd
+Council.doc
+Aunt Rose.doc
+Aunt Rose 2.doc
+Insurance claim.rtf = {\rtf1 Dear}
+envelope.doc
+# O | Bowls club | Club secretary's papers
+Members 2023.xlsx
+Members 2022.xlsx
+Fixture list.docx
+AGM/agenda.docx
+AGM/minutes.docx
+AGM/accounts.pdf
+logo.gif
+summer fete.jpg
+contacts.vcf = BEGIN:VCARD
+fixtures.ics = BEGIN:VCALENDAR
+# O | Invoices 2022 | Small business bills
+INV-0{101-108}.pdf
+INV template.docx
+unpaid.xlsx
+Receipts/fuel.jpg
+Receipts/tools.jpg
+Receipts/order_confirmation.html = <p>Thank you for your order</p>
+VAT/Q1.pdf
+VAT/Q1.csv = net,vat
+# O | Cafe | Cafe owner's papers
+menu summer.docx
+menu summer.pdf
+menu board.psd
+rota week 12.xlsx
+food hygiene certificate.pdf
+supplier prices.csv = item,price
+Instagram/latte.jpg
+Instagram/cake close up.jpg
+Instagram/reel1.mp4
+Alarm manual.pdf
+# O | Etsy shop | Crafter's shop pictures and labels
+earring blue 1.jpg
+earring blue 2.jpg
+earring red 1.jpg
+labels.pdf
+banner.png
+orders export.csv = id,total
+shipping rates.xlsx
+thank you card.ai
+# O | Flat hunting | Papers and pictures for renting
+flat 1 kitchen.jpg
+flat 1 bath.jpg
+flat 2.jpg
+Tenancy agreement.pdf
+compare.xlsx
+references.docx
+3 months bank statements.zip
+Map to flat 2.png
+# O | Car | Car papers
+insurance 2023.pdf
+MOT.pdf
+manual.pdf
+dent.jpg
+service history.docx
+radio code.txt = 1234
+dashcam crash.mp4
+# O | Japan trip | Holiday with nested days
+Itinerary.docx
+flights.pdf
+hotel booking.pdf
+Day 1/IMG_{0101-0106}.jpg
+Day 1/temple.mov
+Day 2/IMG_{0201-0204}.HEIC
+Day 2/train ticket.png
+phrases.pdf
+route.gpx = <gpx/>
+places.kmz
+# O | from old phone | Phone copy
+Camera/IMG_20180101_120000.jpg
+Camera/IMG_20180102_130000.jpg
+Camera/VID_20180105_101010.3gp
+Ringtones/bell.mp3
+Voice notes/AUD-001.amr
+Voice notes/AUD-002.amr
+contacts.vcf = BEGIN:VCARD
+notes.txt = buy milk
+# O | WhatsApp Images | Pictures saved from a chat app
+IMG-20220101-WA{0001-0006}.jpg
+VID-20220105-WA0002.mp4
+sticker.webp
+PTT-20220106-WA0001.opus
+# O | Medical stuff | Health papers
+blood test March.pdf
+prescription.jpg
+physio exercises.pdf
+physio video.mp4
+blood pressure.xlsx
+insurance claim.docx
+allergy letter.pdf
+# O | Yoga | Hobby videos and plans
+morning flow.mp4
+back pain 20 min.mp4
+class plan.docx
+poses.pdf
+playlist.txt = 1. Rain sounds
+rain sounds.mp3
+# O | Podcasts | Downloaded podcast episodes
+History hour - 101 The canal.mp3
+History hour - 102 The mill.mp3
+History hour - 103 The fair.mp3
+interview uncut.wav
+# O | E-books | Books to read
+Amber Tale - R Example.epub
+Icy Tale.mobi
+Lunar Tale.azw3
+cookbook.pdf
+Lunar Tale.jpg
+to read.txt = Icy Tale
+# O | Movies | Films and shows, some in folders
+Kettle Island (1999).avi
+Walrus Road (2005).mp4
+Otter Show/Otter Show S01E0{1-5}.mp4
+to watch.txt = Walrus Road
+Home videos/Leo birthday.wmv
+Home videos/beach.mpg
+# O | Music | Music in artist folders
+Icy Kettle/Snow (2009)/{01-04} Track.mp3
+Icy Kettle/Snow (2009)/folder.jpg
+Tidy Walrus/Live/01 Tune.flac
+Tidy Walrus/Live/02 Tune two.flac
+random song.wma
+mix for car.m4a
+# o | Downloads backup | Messy old downloads
+ticket-8812.pdf
+image (3).png
+unnamed.jpg
+Report_final(2).docx
+installer_photo-viewer_64bit.exe
+fonts.zip
+song.mp3
+form.pdf.crdownload
+invite.ics = BEGIN:VCALENDAR
+data.json = {"a":1}
+readme.txt = hello
+receipt.html = <p>Paid 12.00</p>
+# O | Desktop 2017 | Messy old desktop
+scribbles.txt = 0123 456
+Untitled.png
+Shortcut to printer.lnk
+cv 2017.docx
+cv 2017.pdf
+Work - Shortcut.lnk
+wifi.txt = x
+Holiday website.url = [InternetShortcut]\nURL=https://example.org
+stuff/meme1.jpg
+stuff/meme2.gif
+stuff/cat.mp4
+stuff/passwords old.docx
+# O | Job search | CVs and letters
+CV Robin Example.docx
+CV Robin Example.pdf
+Cover letter - bakery.docx
+Cover letter - library.docx
+job advert.pdf
+certificates/first aid.pdf
+certificates/degree.jpg
+portfolio.pptx
+interview tips.webm
+# O | Teaching year 5 | Teacher's lessons
+Fractions lesson 1.pptx
+Fractions lesson 2.pptx
+Fractions worksheet.docx
+Fractions worksheet answers.docx
+Fractions.notebook
+quiz.sb3
+timer.mp3
+Display/letters A-M.pdf
+Display/border.png
+class list.xlsx
+# O | Maths IB | GeoGebra and notes
+circle theorems.ggb
+trig.ggb
+trig notes.pdf
+formula sheet.pdf
+IMG_9901.HEIC
+IMG_9902.HEIC
+practice test.docx
+# O | Python course | Beginner's course with PDFs and small tries
+Week 1 intro.pdf
+Week 2 loops.pdf
+Week 3 functions.pdf
+Week 1 video.mp4
+certificate.pdf
+hello.py = print("hello")
+# O | Renovation | House project of ordinary people
+kitchen quote 1.pdf
+kitchen quote 2.pdf
+budget.xlsx
+before/kitchen1.jpg
+before/kitchen2.jpg
+after/kitchen1.jpg
+after/kitchen2.jpg
+floor plan.dwg
+floor plan.pdf
+paint colours.png
+# O | Drone | Drone clips and pictures
+DJI_0001.MP4
+DJI_0002.MP4
+DJI_0003.JPG
+DJI_0004.DNG
+beach edit.mp4
+licence card.pdf
+# O | Voice memos | Voice recordings
+New Recording.m4a
+New Recording 2.m4a
+idea for song.m4a
+doctor call.amr
+meeting 3 May.wav
+meeting 3 May notes.txt = agreed on blue
+# o | iPad drawings | Digital artist's files
+dragon.procreate
+dragon.png
+dragon sketch.png
+timelapse dragon.mp4
+commission Leo.psd
+commission Leo.jpg
+Refs/horse1.jpg
+Refs/horse2.webp
+Refs/hand pose.png
+palette.aco
+# O | Fonts for projects | Font collection
+Lazy Day.otf
+Lazy Day Bold.otf
+Typewriter/Old Type.ttf
+Typewriter/read me.txt = Free for personal use
+preview.png
+Handwriting.zip
+# O | Wallpapers | Wallpapers
+mountain 4k.jpg
+city night.png
+anime girl.webp
+abstract{1-6}.jpg
+phone/forest.jpg
+phone/moon.jpg
+live/rain loop.mp4
+# O | Mac files | Files from a Mac user
+Budget.numbers
+Letter to school.pages
+Birthday slides.key
+.DS_Store
+holiday.jpg
+._holiday.jpg
+Scan.pdf
+# O | LibreOffice stuff | Free office suite user
+budget.ods
+letter.odt
+letter.pdf
+.~lock.letter.odt# = ,robin,
+talk.odp
+drawing.odg
+chart export.csv = a,b
+# O | Charity run | Runner's files
+training plan.xlsx
+race number.pdf
+morning run.fit
+morning run.gpx = <gpx/>
+long run.tcx = <x/>
+finish line.jpg
+sponsors.docx
+Results page.html = <h1>Results</h1><p>Robin 54:12</p>
+# O | D&D | Tabletop role-play papers
+Character sheet Tharn.pdf
+Character sheet Mirel.pdf
+session notes.docx
+Maps/tavern.png
+Maps/cave level 2.jpg
+Tokens/goblin.png
+Tokens/dragon.png
+Music/tavern.mp3
+rules summary.pdf
+campaign.txt = They met in an inn
+# O | Model trains | Hobbyist's track plans and manuals
+layout v3.pdf
+layout v3.jpg
+decoder manual.pdf
+stock list.xls
+sound decoder whistle.wav
+Exhibition 2019/IMG_{0011-0016}.jpg
+Exhibition 2019/clip.mp4
+timetable.docx
+# O | Stock photos bought | Designer's image store
+shutter_{118201-118206}.jpg
+office people.eps
+pattern.ai
+licence.txt = Standard licence
+icons/phone.svg = <svg/>
+icons/mail.svg = <svg/>
+icons/cart.svg = <svg/>
+# O | Research papers | Papers to read
+1-s2.0-S0001-main.pdf
+Otter et al 2020.pdf
+Kettle_supplement.xlsx
+notes on Otter.docx
+poster A0.pptx
+figure 3 redraw.png
+Old/thesis Walrus.pdf
+Old/scan0001.pdf
+# O | Data from work | Exports for looking at in Excel
+sales_2021.csv = a,b
+sales_2022.csv = a,b
+customers.csv = a,b
+pivot.xlsx
+chart.png
+email to boss.docx
+export (1).xml = <rows/>
+# O | Zoom 2021-02-03 | Recorded online meeting with other files
+GMT20210203-1_Recording_1920x1080.mp4
+GMT20210203-1_Recording.m4a
+GMT20210203-1_Recording.txt = 10:01 Mia: hi
+slides shown.pdf
+attendance.csv = name,min
+# O | Garage sale | Pictures of things to sell
+sofa1.jpg
+sofa2.jpg
+bike front.jpg
+bike side.jpg
+prices.docx
+buyer phone numbers.txt = Mia 0123
+sold/lamp.jpg
+sold/table.jpg
+# S | Promo video | Premiere project in one subfolder, clips in the ones beside it
+01_Project/promo.prproj
+02_Footage/interview.mp4
+02_Footage/street.mp4
+03_Audio/voice.wav
+03_Audio/song.mp3
+~04_Export/promo final.mp4
+# S | Living room render | Blender scene in scenes/, textures beside it
+scenes/room.blend
+textures/oak.jpg
+textures/carpet.png
+~renders/room1.png
+# s | Garden magazine | InDesign file in Layout/, pictures beside it
+Layout/garden.indd
+Pictures/rose.jpg
+Pictures/tulip.jpg
+Text/article.docx
+# S | Birthday film | Filmora project on top, clips in a subfolder
+birthday.wfp
+clips/cake.mp4
+clips/games.mp4
+songs/happy.mp3
+# S | Lab runs | Python script reading every CSV next to it
+plot_all.py = import glob, pandas as pd\nfor f in glob.glob("*.csv"): pd.read_csv(f).plot()
+run{01-08}.csv = t,v
+# S | Sensor logs | R script that builds names from a number
+combine.R = for (i in 1:9) d <- rbind(d, read.csv(paste0("sensor", i, ".csv")))
+sensor{1-9}.csv = t,v
+~notes.docx
+# S | Leaflet spring | QuarkXPress file with its pictures
+leaflet.qxp
+tulip.jpg
+shed.jpg
+map.png
+logo.eps
+# S | Leo birthday edit | PowerDirector project with clips
+leo.pds
+clip{1-5}.mp4
+music.mp3
+# S | Radio interview | Audition multitrack session
+interview.sesx = <sesx><files><file relativePath="mia.wav"/><file relativePath="jingle.wav"/></files></sesx>
+mia.wav
+host.wav
+jingle.wav
+outro.wav
+# S | Karaoke night | Karaoke songs with a song list
+Amber Otter - Rain.mp3
+Amber Otter - Rain.cdg
+Icy Kettle - Snow.mp3
+Icy Kettle - Snow.cdg
+~song list.pdf
+# S | Fuji lakes | Fuji RAW with JPG and Lightroom edits
+DSCF{2001-2004}.RAF
+DSCF{2001-2004}.JPG
+DSCF{2001-2004}.xmp = <x:xmpmeta/>
+# S | Canon hills | Canon RAW and JPG with RawTherapee edits
+IMG_{3001-3004}.CR2
+IMG_{3001-3004}.CR2.pp3 = [Version]
+IMG_{3001-3004}.JPG
+# S | Old town maps | Scanned maps placed with world files
+town1890.jpg
+town1890.jgw = 0.5
+town1910.jpg
+town1910.jgw = 0.5
+~about the maps.pdf
+# S | Dialect recordings | Praat recordings with their transcripts
+speaker1.wav
+speaker1.TextGrid = File type = "ooTextFile"
+speaker2.wav
+speaker2.TextGrid = File type = "ooTextFile"
+~consent form.docx
+# S | Example family | Family tree file with photos, among papers
+example.ged = 0 HEAD\n0 @I1@ INDI\n1 OBJE\n2 FILE photos/ada.jpg
+~census 1901.pdf
+~letter.docx
+~will.pdf
+photos/ada.jpg
+photos/tom.jpg
+# S | Shop system 2 | Split Access database among papers
+Shop.accdb
+Shop_be.accdb
+~how to order.pdf
+~prices.xlsx
+~suppliers.docx
+# S | Style training | Pictures with a caption file each
+{001-012}.png
+{001-012}.txt = a watercolour of a hill
+# S | Leaf photos sorted | Picture set for training, one folder a class
+train/oak/leaf{1-4}.jpg
+train/ash/leaf{5-8}.jpg
+val/oak/leaf9.jpg
+val/ash/leaf10.jpg
+# S | Quiz maker | Quiz program with its question files
+QuizMaker.exe
+round{01-12}.csv = question,answer
+# S | Course notes | Markdown notes with a pasted picture with spaces in its name
+Cells.md = # Cells\n![[Pasted image 20230102101112.png]]
+Genes.md = # Genes\n![[Pasted image 20230103101112.png]]
+Pasted image 20230102101112.png
+Pasted image 20230103101112.png
+# S | Bike repair guide | Markdown page with a picture folder, spaces in names
+guide.md = Look: ![](photos/back wheel.jpg)\nthen ![](photos/loose chain.jpg)
+photos/back wheel.jpg
+photos/loose chain.jpg
+# s | Sales talk | Presentation that links to its videos (link not in the made-up bytes)
+talk.pptx
+demo part 1.wmv
+demo part 2.wmv
+# S | Clay cat animation | Frames with three digits
+frame{001-060}.png
+# S | DJ laptop music | Serato library beside the music folder
+_Serato_/database V2
+_Serato_/Subcrates/party.crate
+Music/House/Snow.mp3
+Music/House/Rain.mp3
+# S | Barbecue songs | Groove Music playlist
+bbq.zpl = <smil><body><seq><media src="Amber Otter.mp3"/><media src="Icy Kettle.mp3"/></seq></body></smil>
+Amber Otter.mp3
+Icy Kettle.mp3
+Lunar Muffin.mp3
+# S | Toy piano | Decent Sampler instrument with extras
+Toy piano.dspreset = <DecentSampler><sample path="Samples/C3.wav"/></DecentSampler>
+~manual.pdf
+~licence.txt = free
+~cover.jpg
+Samples/C3.wav
+Samples/E3.wav
+# O | Summer camera | 40 photos straight from a camera
+IMG_{1001-1040}.JPG
+# O | Museum day | 30 photos and a few clips
+DSC_{0301-0330}.JPG
+MOV_0331.MP4
+MOV_0332.MP4
+# O | Family chat pictures | 30 pictures from a chat app
+IMG-20220101-WA{0001-0030}.jpg
+# O | Sony clips | Video straight from a Sony camera
+C{0001-0004}.MP4
+C{0001-0004}M01.XML = <NonRealTimeMeta/>
+# o | Old PC | Copy of an old PC with one program loose on top
+putty.exe
+list.docx
+map.pdf
+Letters/bank.docx
+Letters/aunt.docx
+Holiday 2015/IMG_{0001-0005}.jpg
+Songs/Rain.mp3
+# o | Laptop backup | Copy of a laptop with one odd file on top
+backup-list.bak
+Letters/bank.docx
+Holiday 2016/IMG_{0001-0005}.jpg
+Work/invoice 12.pdf
+# O | Jam business | Crafter with folders for labels and pictures
+Labels/strawberry label.pdf
+Labels/plum label.docx
+Images/jar.jpg
+Images/market stall.jpg
+prices.xlsx
+# O | Dictaphone | Voice recorder files
+memo1.amr
+memo2.amr
+memo3.dss
+# O | Smartboard lessons | Teacher's whiteboard files
+fractions.notebook
+shapes.notebook
+volcano.flipchart
+# O | Sign shop | CorelDRAW designs
+van.cdr
+window.cdr
+van.jpg
+# O | Hill walks | Walking routes
+ridge.kml = <kml/>
+lake.kmz
+coast.tcx = <x/>
+photo.jpg
+# O | Baking | Recipes saved from the web, with photos
+scones.html = <h1>Scones</h1><p>Mix flour and butter.</p>
+my scones.jpg
+bread.jpg
+# O | Kids coding | Scratch games
+maze.sb3
+cat dance.sb3
+pong.sb3
+# O | Ringtones | Phone ringtones
+bell.m4r
+rain.m4r
+# S | Lantern of Orsk | RPG Maker 2003 game
+RPG_RT.exe
+RPG_RT.ldb
+RPG_RT.lmt
+RPG_RT.ini = [RPG_RT]\nGameTitle=Lantern of Orsk\nMapEditMode=2
+Map000{1-6}.lmu
+CharSet/hero.png
+CharSet/villager.png
+CharSet/ghost.png
+ChipSet/town.png
+ChipSet/cave.png
+Music/town theme.mid
+Music/battle.mid
+Music/ending.mid
+Sound/door.wav
+Sound/sword.wav
+Sound/coin.wav
+Picture/title card.png
+Picture/map scroll.png
+Title/title.png
+Save01.lsd
+~walkthrough.txt = Go north from the inn. Talk to the ferryman twice.
+~my drawing of the ghost.jpg
+# S | Star Haulers | DOS game with DOSBox
+HAULERS.EXE
+SETUP.EXE
+HAULERS.CFG
+dosbox.conf = [autoexec]\nmount c .\nc:\nHAULERS.EXE
+PLAY.BAT = @echo off\ndosbox -conf dosbox.conf
+GFX/TITLE.PCX
+GFX/SHIP1.PCX
+GFX/SHIP2.PCX
+GFX/PORT.PCX
+SND/ENGINE.VOC
+SND/LASER.VOC
+SND/ALARM.VOC
+MUS/THEME.MID
+MUS/DOCK.MID
+DATA/LEVELS.DAT
+DATA/TEXT.DAT
+SAVE/GAME{1-3}.SAV
+~Manual.pdf
+~Box front.jpg
+# S | PS1 | PlayStation discs
+Crystal Marsh (Disc 1).cue = FILE "Crystal Marsh (Disc 1).bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00
+Crystal Marsh (Disc 1).bin
+Crystal Marsh (Disc 2).cue = FILE "Crystal Marsh (Disc 2).bin" BINARY\n  TRACK 01 MODE2/2352\n    INDEX 01 00:00:00
+Crystal Marsh (Disc 2).bin
+Crystal Marsh.m3u = Crystal Marsh (Disc 1).cue\nCrystal Marsh (Disc 2).cue
+Kart Panic.chd
+Pixel Golf.iso
+memcards/shared_card_1.mcd
+~covers/Crystal Marsh.jpg
+~covers/Kart Panic.jpg
+~button layout.txt = Triangle = jump
+# S | RetroArch | RetroArch portable
+retroarch.exe
+retroarch.cfg = savefile_directory = ":\saves"\nassets_directory = ":\assets"
+SDL2.dll
+cores/snes9x_libretro.dll
+cores/mgba_libretro.dll
+system/scph5501.bin
+system/gba_bios.bin
+assets/xmb/monochrome/png/cartridge.png
+assets/xmb/monochrome/png/add.png
+assets/xmb/monochrome/png/back.png
+assets/sounds/ok.ogg
+assets/sounds/cancel.ogg
+overlays/gamepads/pad.png
+overlays/gamepads/pad.cfg = overlay0_overlay = pad.png
+playlists/Nintendo - Game Boy Advance.lpl = {"version":"1.5","items":[{"path":"roms/Moss Knight.gba"}]}
+thumbnails/Nintendo - Game Boy Advance/Named_Boxarts/Moss Knight.png
+roms/Moss Knight.gba
+roms/Tiny Racer.gba
+saves/Moss Knight.srm
+states/Moss Knight.state1
+~screenshots/Moss Knight-240311-201155.png
+# S | MO2 Northlands | Mod Organizer
+ModOrganizer.exe
+ModOrganizer.ini = [General]\ngameName=Northlands\nselected_profile=Default
+mods/Better Rivers/meta.ini = [General]\nmodid=1234\ninstallationFile=Better Rivers-1234-1-0.7z
+mods/Better Rivers/textures/water/foam.dds
+mods/Better Rivers/textures/water/flow.dds
+mods/Better Rivers/Docs/readme.txt = Install with a mod manager.
+mods/Folk Songs/meta.ini = [General]\nmodid=88
+mods/Folk Songs/FolkSongs.esp
+mods/Folk Songs/music/tavern/one.xwm
+mods/Folk Songs/music/tavern/two.xwm
+mods/Folk Songs/sound/fx/harp.wav
+mods/Folk Songs/sound/fx/drum.wav
+mods/Folk Songs/fomod/ModuleConfig.xml = <config><moduleImage path="fomod/cover.jpg"/></config>
+mods/Folk Songs/fomod/cover.jpg
+profiles/Default/modlist.txt = +Better Rivers\n+Folk Songs
+profiles/Default/plugins.txt = +Better Rivers\n+Folk Songs
+profiles/Default/loadorder.txt = +Better Rivers\n+Folk Songs
+downloads/Better Rivers-1234-1-0.7z
+downloads/Better Rivers-1234-1-0.7z.meta = [General]\nmodID=1234
+overwrite/logs/skse.log
+# S | Cosy Pack | Prism Launcher Minecraft instance
+instance.cfg = [General]\nname=Cosy Pack\niconKey=default
+mmc-pack.json = {"components":[{"uid":"net.minecraft","version":"1.20.1"}],"formatVersion":1}
+.minecraft/options.txt = lang:en_gb\nresourcePacks:["file/Soft.zip"]
+.minecraft/mods/chairs-1.2.jar
+.minecraft/mods/lamps-0.9.jar
+.minecraft/config/chairs.toml = [chairs]\nmax = 4
+.minecraft/resourcepacks/Soft.zip
+.minecraft/saves/Our Farm/level.dat
+.minecraft/saves/Our Farm/icon.png
+.minecraft/saves/Our Farm/region/r.0.0.mca
+.minecraft/saves/Our Farm/datapacks/more-bread.zip
+~.minecraft/screenshots/2024-02-03_18.22.01.png
+~.minecraft/screenshots/2024-02-03_18.22.45.png
+~farm plan.png
+# s | Neon Feet Pack | StepMania pack
+Neon Feet.png
+Disco Kettle/Disco Kettle.sm = #TITLE:Disco Kettle;\n#MUSIC:Disco Kettle.ogg;\n#BANNER:bn.png;\n#BACKGROUND:bg.png;
+Disco Kettle/Disco Kettle.ogg
+Disco Kettle/bn.png
+Disco Kettle/bg.png
+Rain Taxi/Rain Taxi.ssc = #TITLE:Rain Taxi;\n#MUSIC:taxi.mp3;\n#BACKGROUND:taxi-bg.jpg;
+Rain Taxi/taxi.mp3
+Rain Taxi/taxi-bg.jpg
+~dance pad receipt.pdf
+# S | Songs | osu song folder
+48213 Mira Vale - Glasshouse/Mira Vale - Glasshouse (kiri) [Hard].osu = osu file format v14\n\n[General]\nAudioFilename: audio.mp3\n\n[Events]\n0,0,"bg.jpg",0,0
+48213 Mira Vale - Glasshouse/audio.mp3
+48213 Mira Vale - Glasshouse/bg.jpg
+48213 Mira Vale - Glasshouse/soft-hitclap.wav
+48213 Mira Vale - Glasshouse/drum-hitnormal.wav
+77120 Ten Owls - Paper Moon/Ten Owls - Paper Moon (juno) [Normal].osu = osu file format v14\n\n[General]\nAudioFilename: moon.ogg
+77120 Ten Owls - Paper Moon/moon.ogg
+77120 Ten Owls - Paper Moon/night.png
+77120 Ten Owls - Paper Moon/video.avi
+# s | Letters to June | Ren'Py project
+game/script.rpy = label start:\n    scene bg cafe\n    show june happy\n    play music "audio/rain.ogg"
+game/options.rpy = define config.name = _("Letters to June")
+game/images/bg cafe.jpg
+game/images/june happy.png
+game/images/june sad.png
+game/images/june angry.png
+game/audio/rain.ogg
+game/audio/piano.ogg
+game/gui/textbox.png
+game/gui/namebox.png
+project.json = {"packages":["pc"],"build_update":false}
+~ideas for chapter 3.docx
+~character sheet.pdf
+# S | Kitchen Render 2 | Blender scene
+kitchen_v4.blend
+kitchen_v4.blend1
+textures/oak_diffuse.png
+textures/oak_normal.png
+textures/oak_roughness.png
+textures/tiles.jpg
+hdri/morning_window_2k.hdr
+models/kettle.obj = mtllib kettle.mtl\nv 0 0 0
+models/kettle.mtl = newmtl steel\nmap_Kd kettle_steel.jpg
+models/kettle_steel.jpg
+~renders/kitchen_final.png
+~client feedback.docx
+# S | Bike Trailer 2 | SolidWorks assembly
+Bike Trailer.SLDASM
+Frame.SLDPRT
+Axle.SLDPRT
+Wheel hub.SLDPRT
+Tow arm.SLDPRT
+Bike Trailer.SLDDRW
+Bought parts/M8 bolt.SLDPRT
+Bought parts/bearing 6001.SLDPRT
+Bought parts/hitch.STEP
+~Bike Trailer drawing.pdf
+~Quote from metal shop.pdf
+~photo of old trailer.jpg
+# S | 14 Mill Lane | AutoCAD house with references
+A-101 Ground floor.dwg
+A-102 First floor.dwg
+XREF/X-Grid.dwg
+XREF/X-Walls.dwg
+XREF/X-Titleblock.dwg
+XREF/logo.png
+XREF/survey scan.jpg
+Plot styles/office.ctb
+acad.fmp
+~A-101 Ground floor.bak
+~PDF issue/A-101 Ground floor.pdf
+~Letter to planning.docx
+# s | plant-watering | KiCad board
+plant-watering.kicad_pro = {"meta":{"filename":"plant-watering.kicad_pro","version":1}}
+plant-watering.kicad_sch
+plant-watering.kicad_pcb
+fp-lib-table = (fp_lib_table (lib (name "local")(type "KiCad")(uri "${KIPRJMOD}/local.pretty")))
+local.pretty/pump.kicad_mod
+3d/pump.step
+images/logo.png
+gerbers/plant-watering-F_Cu.gbr
+gerbers/plant-watering-B_Cu.gbr
+~BOM.csv
+~pump datasheet.pdf
+# S | Lake Trip Film | Premiere holiday film
+Lake Trip.prproj
+Footage/Day 1/C00{01-04}.MP4
+Footage/Day 2/GX010231.MP4
+Footage/Day 2/GX010232.MP4
+Audio/acoustic-morning.wav
+Audio/wind ambience.wav
+Graphics/title card.psd
+Graphics/lower third.png
+Adobe Premiere Pro Auto-Save/Lake Trip-2024-05-02.prproj
+~Exports/Lake Trip FINAL.mp4
+~shot list.docx
+# S | Gran 80th | Kdenlive edit
+gran80.kdenlive = <?xml version="1.0"?>\n<mlt root="C:/Users/me/Videos/Gran 80th"><producer id="0"><property name="resource">clips/cake.mp4</property></producer></mlt>
+clips/cake.mp4
+clips/speech.mp4
+clips/dancing.mp4
+photos/1962 seaside.jpg
+photos/wedding.jpg
+photos/garden.jpg
+song for slideshow.mp3
+titles/opening.kdenlivetitle
+~gran80 finished.mp4
+~guest list.xlsx
+# S | Slow Tide Project | Ableton Live project
+Slow Tide.als
+Backup/Slow Tide [2024-03-01 220134].als
+Samples/Recorded/0001 Vox.aif
+Samples/Recorded/0002 Guitar.aif
+Samples/Recorded/0001 Vox.aif.asd
+Samples/Imported/kick 909.wav
+Samples/Imported/shaker loop.wav
+Ableton Project Info/AProject.ico
+~Slow Tide lyrics.docx
+~Slow Tide master.mp3
+# S | Uncle Interview | Audacity 2 recording
+uncle interview.aup = <?xml version="1.0"?>\n<project projname="uncle interview_data" version="1.3.0">
+uncle interview_data/e00/d00/e0000{1-4}.au
+second session.aup3
+~uncle interview.mp3
+~questions to ask.docx
+# S | Old Harmonium | SFZ sampled instrument
+Old Harmonium.sfz = <region> sample=wavs/C3.wav key=60\n<region> sample=wavs/E3.wav key=64
+wavs/C3.wav
+wavs/E3.wav
+wavs/G3.wav
+wavs/A3.wav
+GUI/panel.png
+Old Harmonium.dspreset = <DecentSampler><ui bgImage="GUI/panel.png"/><sample path="wavs/C3.wav"/></DecentSampler>
+~License.txt = Free for any use.
+~Manual.pdf
+# S | Second Brain | Obsidian vault
+.obsidian/app.json = {"attachmentFolderPath":"attachments"}
+.obsidian/workspace.json = {}
+Home.md = # Home\n[[Garden plan]] and [[Books]]\n![[bed-layout.png]]
+Garden plan.md = ![[bed-layout.png]]
+Books.md = See [[Home]]
+Daily/2024-04-0{1-5}.md = went for a walk
+attachments/bed-layout.png
+attachments/seed packet.png
+attachments/soil report.pdf
+templates/daily.md = # {{date}}
+# S | Saved pages | Saved web pages
+How to fix a tap.html = <html><head><link href="How to fix a tap_files/main.css" rel="stylesheet"></head><img src="How to fix a tap_files/tap1.jpg"></html>
+How to fix a tap_files/tap1.jpg
+How to fix a tap_files/tap2.jpg
+How to fix a tap_files/main.css
+How to fix a tap_files/jquery.min.js
+Bread for beginners.htm = <html><img src="Bread%20for%20beginners_files/loaf.png"></html>
+Bread for beginners_files/loaf.png
+~Train times.mhtml
+~plumber number.txt = Dana 555 0100
+# S | thesis | LaTeX thesis
+main.tex = \documentclass{book}\n\input{chapters/intro}\n\includegraphics{figures/setup}\n\bibliography{refs}
+refs.bib = @article{vale2019, title={On moss}}
+chapters/intro.tex = \section{x}\includegraphics{figures/growth}
+chapters/method.tex = \section{x}\includegraphics{figures/growth}
+chapters/results.tex = \section{x}\includegraphics{figures/growth}
+figures/setup.png
+figures/growth.png
+figures/map.pdf
+uni-logo.eps
+thesisstyle.cls
+~main.pdf
+~comments from supervisor.docx
+# S | bird survey analysis | R analysis
+bird survey.Rproj = Version: 1.0
+01_clean.R = d <- read.csv("data/counts_2022.csv")\nsites <- readxl::read_excel("data/sites.xlsx")
+02_model.R = source("01_clean.R")\npng("plots/trend.png")
+report.Rmd = ---\ntitle: Birds\n---\n![](plots/trend.png)
+data/counts_2022.csv
+data/counts_2023.csv
+data/sites.xlsx
+~plots/trend.png
+~report.docx
+~Field permit.pdf
+# S | Footpaths | QGIS map
+footpaths.qgz
+layers/paths.shp
+layers/paths.shx
+layers/paths.dbf
+layers/paths.prj
+layers/paths.cpg
+layers/parishes.gpkg
+raster/hillshade.tif
+raster/hillshade.tfw
+raster/old map 1890.jpg
+raster/old map 1890.jgw
+raster/old map 1890.jpg.aux.xml = <PAMDataset/>
+icons/stile.svg
+survey points.csv
+~map for council.pdf
+# S | 00008110-001122334455667E | iPhone backup copied from iTunes
+Info.plist
+Manifest.db
+Manifest.plist
+Status.plist
+0a/0a1b2c3d4e5f60718293a4b5c6d7e8f901234567
+3d/3d0d7e5fb2ce288813306e4d4636395e047a3d28
+7c/7c7fba66680ef796b916b067077cc246adacf01d
+# S | SD | Switch SD card copy
+atmosphere/package3
+atmosphere/config/system_settings.ini = [atmosphere]
+atmosphere/contents/0100000000001000/fsmitm.flag
+bootloader/hekate_ipl.ini = [config]\nautoboot=0\n{Boot}\n[Main]\nicon=bootloader/res/icon.bmp
+bootloader/res/icon.bmp
+switch/homebrew menu/hbmenu.nro
+switch/player/player.nro
+switch/player/config.json = {"theme":"theme/dark.png"}
+switch/player/theme/dark.png
+Nintendo/Contents/registered/000000A1/0a1b.nca
+Nintendo/save/8000000000000043
+payload.bin
+~Nintendo/Album/2024/01/12/2024011218220100-ABCDEF.jpg
+# S | Spring brochure Folder | InDesign package
+Spring brochure.indd
+Spring brochure.idml
+Document fonts/Marla-Bold.otf
+Document fonts/Marla-Regular.otf
+Document fonts/AdobeFnt23.lst
+Links/tulips.jpg
+Links/shopfront.jpg
+Links/logo_cmyk.ai
+Links/price table.xlsx
+Instructions.txt = ADOBE INDESIGN PRINTING INSTRUCTIONS FOR SERVICE PROVIDER REPORT\nPUBLICATION NAME: Spring brochure.indd
+~Spring brochure.pdf
+# S | Fire Safety Course 2 | SCORM course export
+imsmanifest.xml = <?xml version="1.0"?><manifest identifier="fire"><resources><resource href="index_lms.html"><file href="story_content/video_1.mp4"/></resource></resources></manifest>
+index_lms.html = <html><script src="lms/scormdriver.js"></script></html>
+story.html = <html></html>
+lms/scormdriver.js
+story_content/video_1.mp4
+story_content/video_2.mp4
+story_content/5abc.png
+story_content/6def.png
+story_content/6xyz.mp3
+mobile/data.js
+meta.xml = <meta/>
+~Who has finished.xlsx
+# S | homeassistant | Home Assistant config copy
+configuration.yaml = default_config:\nautomation: !include automations.yaml\nfrontend:\n  themes: !include_dir_merge_named themes
+automations.yaml = []
+scripts.yaml = []
+scenes.yaml = []
+secrets.yaml = []
+home-assistant_v2.db
+www/floorplan.svg
+www/sofa.png
+www/bed.png
+www/doorbell.mp3
+blueprints/automation/motion_light.yaml = blueprint:\n  name: Motion
+.storage/core.config_entries
+custom_components/bins/manifest.json = {"domain":"bins"}
+custom_components/bins/__init__.py
+~router manual.pdf
+# s | Books | QuickBooks company
+Fern and Fig Ltd.QBW
+Fern and Fig Ltd.QBW.ND
+Fern and Fig Ltd.QBW.TLG
+Fern and Fig Ltd.QBW.SearchIndex/index.dat
+Fern and Fig Ltd - Images/logo.png
+Fern and Fig Ltd - Images/letterhead.png
+Attach/Fern and Fig Ltd/Txn/invoice 88.pdf
+Attach/Fern and Fig Ltd/Txn/receipt 12.pdf
+~Fern and Fig Ltd (Backup Mar 02,2024).QBB
+~VAT return Q1.pdf
+~Bank statement March.pdf
+# S | NotePadlyPortable | PortableApps program
+NotePadlyPortable.exe
+help.html = <html><img src="Other/Help/images/help_logo_top.png"></html>
+App/AppInfo/appinfo.ini = [Format]\nType=PortableApps.comFormat
+App/AppInfo/appicon_16.png
+App/AppInfo/appicon_32.png
+App/AppInfo/appicon_128.png
+App/NotePadly/notepadly.exe
+App/NotePadly/lang/fr.xml
+App/NotePadly/lang/de.xml
+Data/settings/config.xml = <x/>
+Other/Help/images/help_logo_top.png
+Other/Source/Readme.txt = NSIS source
+~my notes.txt = buy lamp
+# S | Home Movies DVD | DVD copy
+VIDEO_TS/VIDEO_TS.IFO
+VIDEO_TS/VIDEO_TS.BUP
+VIDEO_TS/VIDEO_TS.VOB
+VIDEO_TS/VTS_01_0.IFO
+VIDEO_TS/VTS_01_0.BUP
+VIDEO_TS/VTS_01_0.VOB
+VIDEO_TS/VTS_01_1.VOB
+VIDEO_TS/VTS_01_2.VOB
+AUDIO_TS/placeholder.txt = x
+~disc label.jpg
+# S | Lightroom | Lightroom catalogue with its photos
+Lightroom Catalog-v12.lrcat
+Lightroom Catalog-v12 Previews.lrdata/previews.db
+Lightroom Catalog-v12.lrcat-data/data
+2023/2023-06-14/DSC01201.NEF
+2023/2023-06-14/DSC01202.NEF
+2023/2023-06-14/DSC01203.NEF
+2023/2023-06-14/DSC01201.xmp = <x:xmpmeta/>
+2023/2023-06-14/DSC01202.xmp = <x:xmpmeta/>
+2023/2023-08-02/IMG_3310.CR2
+2023/2023-08-02/IMG_3311.CR2
+2024/2024-01-20/IMG_4001.JPG
+2024/2024-01-20/IMG_4002.JPG
+~exports for web/sunset-small.jpg
+~camera warranty.pdf
+# S | Calibre Library 2 | Calibre library
+metadata.db
+metadata_db_prefs_backup.json = {}
+Ada Quill/The Salt Road (12)/The Salt Road - Ada Quill.epub
+Ada Quill/The Salt Road (12)/cover.jpg
+Ada Quill/The Salt Road (12)/metadata.opf = <package/>
+Ben Orrin/Bees at Night (31)/Bees at Night - Ben Orrin.azw3
+Ben Orrin/Bees at Night (31)/Bees at Night - Ben Orrin.pdf
+Ben Orrin/Bees at Night (31)/cover.jpg
+Ben Orrin/Bees at Night (31)/metadata.opf = <package/>
+# S | Zotero | Zotero data
+zotero.sqlite
+zotero.sqlite.bak
+storage/7HJ2KLMN/Vale 2019 - On moss.pdf
+storage/7HJ2KLMN/.zotero-ft-cache
+storage/Q8RT5YUI/Orrin 2021 - Bee vision.pdf
+storage/ZX3CVB9N/snapshot.html = <html></html>
+styles/apa.csl
+translators/JSTOR.js
+# S | FoundryVTT Data | Foundry VTT user data
+Data/worlds/sunken-crown/world.json = {"id":"sunken-crown","background":"worlds/sunken-crown/art/cover.webp"}
+Data/worlds/sunken-crown/art/cover.webp
+Data/worlds/sunken-crown/data/actors/000003.log
+Data/worlds/sunken-crown/maps/harbour.jpg
+Data/worlds/sunken-crown/maps/crypt.jpg
+Data/worlds/sunken-crown/music/tavern.ogg
+Data/worlds/sunken-crown/tokens/ogre.png
+Data/worlds/sunken-crown/tokens/mira.png
+Data/systems/simple/system.json = {"id":"simple"}
+Config/options.json = {"port":30000}
+~session notes.docx
+# o | Designs from shop | Bought embroidery designs
+Bumblebee 4x4/bumblebee.pes
+Bumblebee 4x4/bumblebee.dst
+Bumblebee 4x4/bumblebee.jef
+Bumblebee 4x4/bumblebee.exp
+Bumblebee 4x4/colour chart.pdf
+Sunflower/sunflower.pes
+Sunflower/sunflower.dst
+Sunflower/sunflower.jef
+Sunflower/preview.jpg
+receipt sewing shop.pdf
+# O | Stuff from old laptop | Old laptop leftovers
+Desktop/CV 2019.docx
+Desktop/letter to landlord.docx
+Desktop/holiday budget.xlsx
+Desktop/IMG_0012.jpg
+Desktop/IMG_0013.jpg
+Downloads/boarding pass.pdf
+Downloads/tv manual.pdf
+Downloads/song demo.mp3
+Downloads/vlc-setup.exe
+Downloads/pictures.zip
+Documents/will draft.docx
+Documents/shopping.docx
+# O | Our wedding | Wedding
+Photos/ceremony.jpg
+Photos/cake.jpg
+Photos/first dance.jpg
+Photos/group.jpg
+Video/speeches.mp4
+Video/first dance.mp4
+Music/entrance.mp3
+Music/last song.mp3
+Venue contract.pdf
+Guest list.xlsx
+Florist invoice.pdf
+# O | Camera card March | Camera card dump
+DCIM/100CANON/IMG_00{01-06}.JPG
+DCIM/100CANON/MVI_0007.MOV
+DCIM/101CANON/IMG_01{01-03}.CR2
+# O | My phone | Phone photos copied by hand
+Camera/2024010{1-5}_120000.jpg
+Camera/VID_20240103_181500.mp4
+Screenshots/Screenshot_20240111-090512.png
+WhatsApp Images/IMG-20240109-WA000{1-3}.jpg
+Voice notes/PTT-20240110-WA0001.opus
+Download/ticket.pdf
+# O | Year 5 Science | Teacher's material
+Week 1/lesson plan.docx
+Week 1/worksheet plants.docx
+Week 1/plants slides.pptx
+Week 1/plant cell diagram.png
+Week 2/lesson plan.docx
+Week 2/worksheet forces.docx
+Week 2/forces video.mp4
+Marks autumn.xlsx
+Trip permission form.pdf
+# O | Paperwork 2024 | Small business paperwork
+Invoices/Invoice {101-104}.pdf
+Receipts/fuel 12 March.jpg
+Receipts/paper and ink.jpg
+Contracts/Lease 2024.pdf
+Prices.xlsx
+Logo/logo.png
+Logo/logo.svg
+Payroll April.xlsx
+# O | Recipes | Recipes
+Cakes/lemon drizzle.docx
+Cakes/carrot cake.docx
+Cakes/carrot cake photo.jpg
+Dinners/dal.pdf
+Dinners/fish pie.pdf
+from Mum/scan {1-3}.jpg
+conversions.txt = 1 cup = 240 ml
+# O | Downloaded models | Things to print in 3D
+Cable clip/files/clip_small.stl
+Cable clip/files/clip_large.stl
+Cable clip/images/clip.jpg
+Cable clip/LICENSE.txt = Creative Commons
+Cable clip/README.txt = Print with 20% infill
+Plant pot/pot.3mf
+Plant pot/pot v2.stl
+printer settings.pdf
+# O | Albums | Music albums
+Mira Vale/Glasshouse/0{1-5} Track.mp3
+Mira Vale/Glasshouse/folder.jpg
+Ten Owls/Paper Moon/0{1-3} - Song.flac
+Ten Owls/Paper Moon/cover.jpg
+mix for car/song one.m4a
+mix for car/song two.m4a
+# O | To read | E-books in folders
+Fiction/Salt Road.epub
+Fiction/Bees at Night.epub
+Fiction/River Towns.mobi
+Gardening/Pruning.pdf
+Gardening/Soil basics.pdf
+Cookery/One Pot.pdf
+reading list.docx
+# O | Semester 2 | University semester
+BIO201/Lecture 1.pdf
+BIO201/Lecture 2.pdf
+BIO201/Syllabus.pdf
+BIO201/Lab report.docx
+BIO201/lab data.csv
+HIS110/Essay draft.docx
+HIS110/Essay final.docx
+HIS110/sources/letter 1890.pdf
+HIS110/sources/treaty.pdf
+timetable.png
+# O | Health | Health papers
+Blood test Jan.pdf
+Blood test June.pdf
+Prescriptions/eye glasses.pdf
+Prescriptions/allergy.pdf
+X-ray/knee {1-2}.jpg
+Insurance/policy.pdf
+symptoms diary.docx
+# O | Kitchen redo | House renovation
+Before/IMG_20{01-04}.jpg
+After/IMG_21{01-03}.jpg
+Quotes/builder A.pdf
+Quotes/builder B.pdf
+Plans/kitchen plan v2.pdf
+Budget.xlsx
+Paint colours.png
+# O | Portugal 2023 | Trip
+Photos/Lisbon/DSC_00{01-04}.jpg
+Photos/Porto/DSC_01{01-03}.jpg
+Tickets/outbound.pdf
+Tickets/return.pdf
+Hotel/booking.pdf
+videos/tram ride.mov
+packing list.txt = socks
+# o | Nice looking stuff | Fonts and wallpapers
+Fonts/Marla/Marla-Bold.ttf
+Fonts/Marla/Marla-Regular.ttf
+Fonts/Marla/OFL.txt = SIL Open Font License
+Wallpapers/forest.jpg
+Wallpapers/lake.jpg
+Wallpapers/city night.jpg
+Icons/mail.png
+Icons/phone.png
+Presets/warm.xmp = <x:xmpmeta/>
+# O | Theo | Kids
+Drawings/dragon.jpg
+Drawings/house.jpg
+School/report 2023.pdf
+School/swimming letter.pdf
+Videos/first steps.mp4
+Songs/lullaby.mp3
+Songs/abc.mp3
+vaccination card.pdf
+# O | Guitar 2 | Guitar
+Tabs/river song.gp5
+Tabs/morning blues.gp5
+Tabs/scales.pdf
+Backing tracks/blues in A.mp3
+Backing tracks/slow G.mp3
+Recordings/practice {1-3}.wav
+chord chart.jpg
+# O | Patterns | Knitting and sewing patterns
+Knitting/socks.pdf
+Knitting/baby hat.pdf
+Knitting/socks photo.jpg
+Sewing/Tote bag/instructions.pdf
+Sewing/Tote bag/pattern A4.pdf
+Sewing/Tote bag/pattern.svg
+yarn stock.xlsx
+# O | Season 1 | Podcast raw recordings, no project
+Ep 1/host.wav
+Ep 1/guest.wav
+Ep 1/Ep 1 final.mp3
+Ep 1/show notes.docx
+Ep 2/host.wav
+Ep 2/guest.wav
+Ep 2/show notes.docx
+Artwork/cover 3000.png
+sponsor invoice.pdf
+# O | WhatsApp Chat with Dana | WhatsApp exported chat
+_chat.txt = [12/01/24, 18:01:22] Dana: <attached: 00000012-PHOTO-2024-01-12.jpg>
+00000012-PHOTO-2024-01-12-18-01-22.jpg
+00000015-AUDIO-2024-01-13-09-10-11.opus
+00000020-Tickets.pdf
+# O | Captures | Screenshots and clips
+Screenshots/Screenshot ({1-6}).png
+Game clips/goal.mp4
+Game clips/funny crash.mp4
+Snips/bill.png
+Snips/address.png
+# O | Job hunt | Job search
+CVs/CV design.docx
+CVs/CV office.docx
+Cover letters/Alder Ltd.docx
+Cover letters/Birch Co.docx
+Offers/Alder offer.pdf
+Certificates/first aid.pdf
+Certificates/driving.pdf
+tracker.xlsx
+headshot.jpg
+# o | Genealogy | Family tree papers
+Census/1891.jpg
+Census/1901.jpg
+Certificates/birth Ida.pdf
+Certificates/marriage Ida and Tom.pdf
+Old photos/Ida.tif
+Old photos/Tom.tif
+Old photos/farm.tif
+our tree.ged = 0 HEAD\n1 SOUR Tree\n0 @I1@ INDI
+notes on Ida.docx
+# O | Coast flights | Drone flights
+March/DJI_000{1-3}.MP4
+March/DJI_0004.JPG
+April/DJI_0010.MP4
+April/DJI_0011.MP4
+April/DJI_0012.DNG
+Flight log.csv
+Pilot certificate.pdf
+# S | Sales figures | Excel master that links to monthly books
+Year overview.xlsx = RELS January.xlsx|February.xlsx|March.xlsx
+January.xlsx
+February.xlsx
+March.xlsx
+~Notes for the accountant.docx
+~Team photo.jpg
+# S | Newsletter mailing | Mail merge
+Letter to members.docx = RELS file:///C:/Users/me/Club/Newsletter%20mailing/Members.xlsx
+Members.xlsx
+~Spring newsletter.pdf
+~Printing quote.pdf
+# S | Safety talk | PowerPoint with linked videos
+Safety talk.pptx = RELS forklift.mp4|clips/ladder.mp4
+forklift.mp4
+clips/ladder.mp4
+~Handout.docx
+~Attendance.xlsx
+# s | Shop dashboard | Power BI report
+Shop dashboard.pbix
+Exports/orders 2023.csv
+Exports/orders 2024.csv
+Exports/stock.csv
+Targets.xlsx
+~Meeting notes.docx
+~How to refresh.pdf
+# S | Holiday film | Home video in a video editor the app doesn't know
+Holiday film.mepx
+beach.mp4
+boat trip.mp4
+sunset.mp4
+dinner.mp4
+market.mp4
+flight.mp4
+summer tune.mp3
+title.png
+~Holiday film finished.mp4
+~ideas.docx
+# S | Harbour Lights | Cakewalk song
+Harbour Lights.cwp
+Audio/Vocals Rec 1.wav
+Audio/Guitar Rec 2.wav
+Audio/Bass Rec 3.wav
+~Harbour Lights mix 3.mp3
+~Lyrics.docx
+~chords.pdf
+# S | Mum's 70th slideshow | Slide show with music
+Mum 70.pte
+1955 baby.jpg
+school 1962.jpg
+wedding.jpg
+first car.jpg
+garden.jpg
+cruise.jpg
+moon song.mp3
+~Party invoice.pdf
+# S | Photo books | Photo book
+Summer Book.mcf
+Summer Book_mcf-Files/pool.jpg
+Summer Book_mcf-Files/lighthouse.jpg
+Summer Book_mcf-Files/ice cream.jpg
+Baby Year.mcf
+Baby Year_mcf-Files/day one.jpg
+Baby Year_mcf-Files/first smile.jpg
+~Order confirmation.pdf
+~Voucher.pdf
+~Price list.pdf
+~Delivery note.pdf
+# S | Ancestry | Family Tree Maker
+Carrow Family.ftm
+Carrow Family Media/Ida Carrow 1911.jpg
+Carrow Family Media/farmhouse.jpg
+Carrow Family Media/marriage 1908.pdf
+Carrow Family Media/census 1911.pdf
+~Letter from cousin.docx
+~Research plan.docx
+~Archive receipt.pdf
+# S | Moss project | JabRef references with papers
+references.bib = @article{vale2019,\n  title = {On moss},\n  file = {:papers/Vale2019.pdf:PDF}\n}\n@article{orrin2021,\n  file = {:papers/Orrin2021.pdf:PDF}\n}
+papers/Vale2019.pdf
+papers/Orrin2021.pdf
+papers/Quill2020.pdf
+~Grant application.docx
+~Budget.xlsx
+~Poster.pptx
+# S | Notion export 2 | Notion export with a table
+Recipes 1a2b3c4d5e6f.csv
+Recipes 1a2b3c4d5e6f/Lemon cake 77aa.md
+Recipes 1a2b3c4d5e6f/Dal 88bb.md
+Recipes 1a2b3c4d5e6f/lemon.jpg
+Home 9f8e7d.md = # Home\n[Recipes](Recipes%201a2b3c4d5e6f.csv)
+# S | Zettel | Zettelkasten with numbers as links
+202401031210 Bees.md = Bees sleep. See [[202401051800]] and [[202402110915]]
+202401051800 Moss.md = Moss drinks through leaves. Back to [[202401031210]]
+202402110915 Night work.md = Compare [[202401031210]]
+202403020730 Bakery.md = [[202402110915]]
+~Reading list.docx
+# S | Garden wiki | Markdown notes with pictures in a folder, linked by name
+Start.md = # Start\n[[Beds]] [[Seeds]]
+Beds.md = ![[bed layout.png]]
+Seeds.md = ![[seed list.pdf]]
+Images/bed layout.png
+Files/seed list.pdf
+~Nursery invoice.pdf
+# S | The Cave story | Twine story game
+The Cave.html = <html><script>var x=1</script><tw-storydata name="The Cave"><tw-passagedata name="Start">&lt;img src=&quot;images/entrance.png&quot;&gt; &lt;audio src=&quot;sounds/drip.mp3&quot;&gt;</tw-passagedata></tw-storydata></html>
+images/entrance.png
+images/lake.png
+images/monster.png
+sounds/drip.mp3
+sounds/roar.mp3
+~plot ideas.docx
+# S | SNES games | Zipped games for an old console
+Moss Knight (USA).zip
+Tiny Racer (USA).zip
+Star Baker (USA).zip
+Pixel Farm (USA).zip
+Kart Panic (Europe) (En,Fr,De).zip
+Ice Golf (Europe) (En,Fr,De).zip
+Moon Ferry (Japan).zip
+~controller setup.pdf
+# S | Kettle Isle | ScummVM adventure with CD music
+KETTLE.000
+KETTLE.001
+MONSTER.SOU
+track{1-12}.ogg
+~Manual.pdf
+~Map.jpg
+# S | Pictures | Lightroom catalogue next to the photo years
+Lightroom/Lightroom Catalog.lrcat
+Lightroom/Lightroom Catalog Previews.lrdata/previews.db
+2022/2022-07-01/IMG_1001.JPG
+2022/2022-07-01/IMG_1002.JPG
+2022/2022-07-01/IMG_1003.JPG
+2023/2023-06-14/DSC_2001.JPG
+2023/2023-06-14/DSC_2002.JPG
+2023/2023-06-14/VID_2003.MP4
+~Screenshots/Screenshot 2023-02-01 101112.png
+# S | Party | Playlist with full paths
+Party.m3u8 = #EXTM3U\n#EXTINF:200,Mira Vale - Glass\nC:\Users\me\Music\Party\glass.mp3\n#EXTINF:180,Ten Owls - Moon\nC:\Users\me\Music\Party\moon.mp3
+glass.mp3
+moon.mp3
+~Drinks receipt.pdf
+~Guests.xlsx
+# S | OBS | Streaming setup
+My scenes.json = {"name":"My scenes","sources":[{"id":"image_source","settings":{"file":"C:/Users/me/Streaming/OBS/Overlays/brb.png"}},{"settings":{"local_file":"C:/Users/me/Streaming/OBS/Alerts/new follower.mp4"}}]}
+Overlays/brb.png
+Overlays/starting soon.png
+Overlays/webcam frame.png
+Alerts/new follower.mp4
+Alerts/ding.mp3
+~Sponsor contract.pdf
+~Schedule.docx
+~Ideas.docx
+# S | Coast walk map | Google Earth walk with photos
+doc.kml = <kml><Placemark><name>Cove</name><description><![CDATA[<img src="files/cove.jpg"/>]]></description></Placemark></kml>
+files/cove.jpg
+files/stile.jpg
+files/pub.jpg
+~Bus times.pdf
+~Packing list.docx
+# S | Fair poster | Inkscape poster with linked photos
+poster.svg = <svg xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="tractor.jpg"/><image xlink:href="photos/pig.png"/></svg>
+tractor.jpg
+photos/pig.png
+~poster.pdf
+~Printer quote.pdf
+# S | Cafe menu | Illustrator file with placed pictures
+menu.ai = %PDF-1.6\n<xmpMM:Ingredients><stRef:filePath>/Users/me/Cafe menu/coffee.jpg</stRef:filePath><stRef:filePath>/Users/me/Cafe menu/logo.png</stRef:filePath></xmpMM:Ingredients>
+coffee.jpg
+logo.png
+~Prices.xlsx
+~menu for print.pdf
+# S | Lab report 3 | Typst report
+main.typ = #import "template.typ": *\n#figure(image("figures/setup.png"))\n#let data = csv("results.csv")
+template.typ = #let project(title) = {}
+figures/setup.png
+figures/curve.png
+results.csv
+~main.pdf
+~Feedback.docx
+~Instructions.pdf
+~Marking scheme.pdf
+~Group photo.jpg
+# S | my blog | Jekyll blog copy
+_config.yml = title: My blog\ntheme: minima
+index.md = ---\nlayout: page\n---\nHello
+about.md = ---\nlayout: page\n---\nHello
+_posts/2024-0{1-3}-10-baking.md
+assets/bread.jpg
+assets/oven.jpg
+_layouts/post.html = <html>{{ content }}</html>
+# S | Handbook site | MkDocs handbook
+mkdocs.yml = site_name: Handbook\nnav:\n  - Home: index.md\n  - Pay: pay.md
+docs/index.md
+docs/pay.md
+docs/holidays.md
+docs/img/office.png
+requirements.txt = mkdocs-material
+~Printing costs.xlsx
+# S | Regional report | Tableau workbook with exports
+Regional report.twb = <workbook><connection class='excel-direct' filename='C:/Users/me/Work/Regional report/Exports/north.xlsx'/></workbook>
+Exports/north.xlsx
+Exports/south.xlsx
+~Letter to the tenants.docx
+~Final report.pdf
+# S | Sleep study | SPSS study
+analysis.sps = GET DATA /TYPE=XLSX /FILE='surveys\wave1.xlsx'.\nEXECUTE.
+surveys/wave1.xlsx
+surveys/wave2.xlsx
+~Ethics form.pdf
+~Draft.docx
+# S | Household accounts | GnuCash with receipts
+household.gnucash
+household.gnucash.20240301120000.gnucash
+household.gnucash.20240301120000.log
+receipts/boiler.pdf
+receipts/laptop.pdf
+receipts/sofa.pdf
+~Tax letter.pdf
+~Budget idea.xlsx
+~Bank letter.pdf
+# S | Work documents | FreeFileSync pair
+sync.ffs_db
+Contract.docx
+Offer letter.docx
+Costs.xlsx
+Hours.xlsx
+Clients/Alder.pdf
+Clients/Birch.pdf
+# S | Shared with Ida | Syncthing folder shared with family
+.stfolder/syncthing-folder-abc123.txt = # This directory is a Syncthing folder marker.
+.stignore = Thumbs.db
+House insurance.docx
+Holiday plan.docx
+Bills/water.pdf
+Bills/power.pdf
+Photos/garden.jpg
+Photos/shed.jpg
+# S | The Salt Road | Manuskript novel
+The Salt Road.msk = 1
+The Salt Road/characters/0-Ada.txt
+The Salt Road/outline/0-Part one/0-Arrival.md
+The Salt Road/outline/0-Part one/1-The inn.md
+The Salt Road/summary.txt
+The Salt Road/infos.txt
+~Agent letter.docx
+~Contest rules.pdf
+~Cover idea.jpg
+# S | Dusty Soul Kit | MPC drum kit
+Dusty Soul Kit.xpm = <?xml version="1.0"?><MPCVObject><SampleName>Kick 01</SampleName><SampleFile>Kick 01.wav</SampleFile></MPCVObject>
+Kick 01.wav
+Snare 01.wav
+Hat 01.wav
+Clap 01.wav
+Rim 01.wav
+~License.pdf
+# S | Mountain panorama | PTGui panorama
+Mountain panorama.pts = # ptGui project file\n#-dummyimage\n#-imgfile 5184 3456 "IMG_0101.JPG"\n#-imgfile 5184 3456 "IMG_0102.JPG"
+IMG_010{1-6}.JPG
+~Mountain panorama.jpg
+# S | Jam labels | Product labels
+Jam label.btw
+Products.xlsx
+logo.png
+~Label printer manual.pdf
+~Label order invoice.pdf
+# S | Songs 2 | UltraStar karaoke songs in one folder
+Mira Vale - Glass.txt = #TITLE:Glass\n#ARTIST:Mira Vale\n#MP3:Mira Vale - Glass.mp3\n#COVER:glass cover.jpg\n#VIDEO:glass.mp4\n: 0 4 60 Glass\nE
+Mira Vale - Glass.mp3
+glass cover.jpg
+glass.mp4
+Ten Owls - Moon/Ten Owls - Moon.txt = #TITLE:Moon\n#MP3:moon.mp3\n: 0 4 60 Moon\nE
+Ten Owls - Moon/moon.mp3
+# s | Barn conversion | Revit house with links
+Barn conversion.rvt
+Barn conversion.0012.rvt
+CAD links/survey.dwg
+CAD links/topo.dwg
+Decals/brick.jpg
+Decals/sign.jpg
+PDF underlays/old plan.pdf
+~Planning letter.pdf
+~Client brief.docx
+~Fee proposal.docx
+~Site photo.jpg
+~Engineer report.pdf
+# S | Sony card 1 | Sony camera card
+~M4ROOT/CLIP/C000{1-3}.MP4
+M4ROOT/CLIP/C000{1-3}M01.XML = <NonRealTimeMeta/>
+M4ROOT/MEDIAPRO.XML = <MediaProfile><Material uri="./CLIP/C0001.MP4"/></MediaProfile>
+M4ROOT/THMBNL/C000{1-3}T01.JPG
+# s | org | Org-mode notes
+garden.org = * Garden\n[[file:img/beds.png]]\n[[file:seeds.csv]]
+todo.org = * TODO water
+img/beds.png
+seeds.csv
+~Seed order.pdf
+~Plant labels.docx
+~Allotment rules.pdf
+~Neighbour letter.docx
+~Fence quote.pdf
+# S | Dungeon of Tam | Small game with art in its own folders
+play.exe
+characters/tam.png
+characters/rat king.png
+voices/hello.ogg
+voices/ouch.ogg
+story.txt
+items.csv
+~Walkthrough.pdf
+# s | Invoice maker | Invoice maker in Excel
+Invoice maker.xlsm
+Customers.xlsx
+Templates/Invoice template.docx
+Templates/Reminder template.docx
+Templates/logo.png
+~Bank details letter.docx
+# S | Harbour Lights 2 | Cakewalk song
+Harbour Lights.cwp
+Audio/Vocals Rec 1.wav
+Audio/Guitar Rec 2.wav
+Audio/Bass Rec 3.wav
+~Harbour Lights mix 3.mp3
+~Lyrics.docx
+~chords.pdf
+# S | The Cave story 2 | Twine story game
+The Cave.html = <html><script>var x=1</script><tw-storydata name="The Cave"><tw-passagedata name="Start">&lt;img src=&quot;images/entrance.png&quot;&gt; &lt;audio src=&quot;sounds/drip.mp3&quot;&gt;</tw-passagedata></tw-storydata></html>
+images/entrance.png
+images/lake.png
+images/monster.png
+sounds/drip.mp3
+sounds/roar.mp3
+~plot ideas.docx
+# S | Party 2 | Playlist with full paths
+Party.m3u8 = #EXTM3U\n#EXTINF:200,Mira Vale - Glass\nC:\Users\me\Family\Party\glass.mp3\n#EXTINF:180,Ten Owls - Moon\nC:\Users\me\Family\Party\moon.mp3
+glass.mp3
+moon.mp3
+~Drinks receipt.pdf
+~Guests.xlsx
+# S | Mountain panorama 2 | PTGui panorama
+Mountain panorama.pts = # ptGui project file\n#-dummyimage\n#-imgfile 5184 3456 "IMG_0101.JPG"\n#-imgfile 5184 3456 "IMG_0102.JPG"
+IMG_010{1-6}.JPG
+~Mountain panorama.jpg

@@ -217,8 +217,108 @@ public sealed class OrganizerTests : IDisposable
         var app = App;
         app.AfterMove = stop.Cancel;
         var run = app.Apply(_root, "balanced", moves, stop.Token);
-        Assert.Equal(1, run.Changed);
+        Assert.Equal((1, 1), (run.Changed, run.Stopped));
         App.Undo(run.RunId);
+        Assert.Equal(before, Snapshot());
+    }
+
+    /// <summary>Moves a file out of Heap, and stops the app before that is written down.</summary>
+    private long CrashAfterMoving()
+    {
+        Directory.CreateDirectory(In("Heap"));
+        File.WriteAllText(In(@"Heap\a.txt"), "contents");
+        var app = App;
+        app.AfterMove = () => throw new Crash();
+        Assert.Throws<Crash>(() => app.Apply(_root, "balanced", [new(In(@"Heap\a.txt"), FileIdentity.TryRead(In(@"Heap\a.txt"))!, ["X"])]));
+        Restart();
+        return _history.Runs().Single().Id;
+    }
+
+    [Fact]
+    public void A_crash_is_settled_later_if_the_drive_is_not_there()
+    {
+        var run = CrashAfterMoving();
+        Directory.Move(_root, _root + " unplugged");
+        Assert.Equal(0, App.Recover());
+        Directory.Move(_root + " unplugged", _root);
+        Assert.Equal(1, App.Recover());
+        Assert.Equal(1, App.Undo(run).Changed);
+        Assert.Equal("contents", File.ReadAllText(In(@"Heap\a.txt")));
+    }
+
+    [Fact]
+    public void A_moved_file_that_is_in_use_after_a_crash_is_not_forgotten()
+    {
+        var run = CrashAfterMoving();
+        using (new FileStream(In(@"X\a.txt"), FileMode.Open, FileAccess.Read, FileShare.None)) App.Recover();
+        Assert.Equal(1, App.Undo(run).Changed);
+        Assert.True(File.Exists(In(@"Heap\a.txt")));
+    }
+
+    [Fact]
+    public void A_moved_file_that_was_saved_again_after_a_crash_is_explained()
+    {
+        var run = CrashAfterMoving();
+        File.Delete(In(@"X\a.txt"));
+        File.WriteAllText(In(@"X\a.txt"), "a new version");
+        App.Recover();
+        Assert.Single(App.Undo(run).Problems);
+        Assert.Equal("a new version", File.ReadAllText(In(@"X\a.txt")));
+    }
+
+    private static void Link(string link, string to)
+    {
+        using var made = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", ["/c", "mklink", "/J", link, to]) { CreateNoWindow = true, RedirectStandardOutput = true })!;
+        made.WaitForExit();
+        Assert.Equal(0, made.ExitCode);
+    }
+
+    [Fact]
+    public void Undo_never_follows_or_removes_a_link()
+    {
+        Directory.CreateDirectory(In("Heap"));
+        File.WriteAllText(In(@"Heap\a.txt"), "contents");
+        var run = App.Apply(_root, "balanced", [new(In(@"Heap\a.txt"), FileIdentity.TryRead(In(@"Heap\a.txt"))!, ["X"])]).RunId;
+        var outside = Directory.CreateDirectory(Path.Combine(_base, "Outside")).FullName;
+        Directory.Delete(In("Heap"));
+        Link(In("Heap"), outside);
+        try
+        {
+            Assert.Contains("link", Assert.Single(App.Undo(run).Problems).Reason);
+            Assert.Empty(Directory.GetFiles(outside));
+            // The folder that the app made was replaced by a link as well.
+            File.Move(In(@"X\a.txt"), In("a.txt"));
+            Directory.Delete(In("X"));
+            Link(In("X"), outside);
+            App.Undo(run);
+            Assert.True(Directory.Exists(In("X")));
+        }
+        finally
+        {
+            foreach (var link in new[] { "Heap", "X" }.Select(In)) if (Directory.Exists(link)) Directory.Delete(link);
+        }
+    }
+
+    [Fact]
+    public void Undo_makes_no_folders_for_files_it_can_not_find()
+    {
+        Directory.CreateDirectory(In("Heap"));
+        File.WriteAllText(In(@"Heap\a.txt"), "contents");
+        var run = App.Apply(_root, "balanced", [new(In(@"Heap\a.txt"), FileIdentity.TryRead(In(@"Heap\a.txt"))!, ["X"])]).RunId;
+        Directory.Move(_root, _root + " renamed");
+        Assert.Single(App.Undo(run).Problems);
+        Assert.False(Directory.Exists(_root));
+    }
+
+    [Fact]
+    public void Folders_two_runs_used_are_removed_in_any_order_of_undoing()
+    {
+        PlannedMove[] moves = [File_("a.txt", "X", "Y"), File_("b.txt", "X", "Y")];
+        var before = Snapshot();
+        var first = App.Apply(_root, "balanced", [moves[0]]).RunId;
+        var second = App.Apply(_root, "balanced", [moves[1]]).RunId;
+        App.Undo(first);
+        App.Undo(second);
         Assert.Equal(before, Snapshot());
     }
 }

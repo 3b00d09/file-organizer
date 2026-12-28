@@ -1,7 +1,10 @@
 namespace FileOrganizer.Core;
 
-/// <summary>Settled means the chosen folder is already the right place for the file.</summary>
-public enum Outcome { Sorted, Settled, Unsure, Private, Unreadable }
+/// <summary>
+/// Settled means the chosen folder is already the right place for the file. Linked means that other files or folders
+/// next to it need it, so it stays. Ignored means that it fits a folder the user chose to leave alone.
+/// </summary>
+public enum Outcome { Sorted, Settled, Unsure, Private, Unreadable, Linked, Ignored }
 
 public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IReadOnlyList<int> Scores)
 {
@@ -43,6 +46,13 @@ public sealed class Sorter(CourseCatalog courses)
 
     /// <summary>Enough for Balanced. Conservative leaves ID documents alone, since a name alone is not proof.</summary>
     private const int IdScore = 85;
+
+    // These say what kind of file it is, or what a picture looks like, but not what it is about.
+    private static readonly HashSet<string> TypeFolders =
+        ["Setups", "Programming", "Zips", Screenshots, "Photos", "Videos", "Music", "3D Models", "Fonts", .. PictureGuess.FolderNames];
+
+    /// <summary>True if a suggestion only goes by the type or the looks of a file.</summary>
+    public static bool IsByType(IReadOnlyList<string> path) => path.Count > 0 && TypeFolders.Contains(path[0]);
 
     /// <summary>One clue is never enough for Balanced, however often it is repeated.</summary>
     private const int SingleClueLimit = 75;

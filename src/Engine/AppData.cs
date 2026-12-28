@@ -40,8 +40,31 @@ public static class AppData
         return history.Courses();
     }
 
+    /// <summary>Folders the user chose to leave alone, as full paths.</summary>
+    public static IReadOnlyList<string> IgnoredFolders()
+    {
+        if (!HasHistory) return [];
+        using var history = OpenHistory(out _, out _);
+        return history.IgnoredFolders();
+    }
+
+    /// <summary>Where the app has put files before, as full paths.</summary>
+    public static IReadOnlyList<string> Placed()
+    {
+        if (!HasHistory) return [];
+        using var history = OpenHistory(out _, out _);
+        return history.Placed();
+    }
+
     /// <summary>Throws a UserError if the folder must not be organized.</summary>
     public static void CheckSafeToOrganize(string folder)
+    {
+        CheckSafe(folder);
+        // The same folder may be reached through a mapped drive or a link.
+        if (Directory.Exists(folder) && RealPath.Of(folder) is var real && !real.Equals(folder, StringComparison.OrdinalIgnoreCase)) CheckSafe(real);
+    }
+
+    private static void CheckSafe(string folder)
     {
         static string Known(Environment.SpecialFolder f) => Environment.GetFolderPath(f);
         if (!Directory.Exists(folder)) throw new UserError($"Folder not found: {folder}");
@@ -51,11 +74,17 @@ public static class AppData
             throw new UserError("That folder belongs to Windows or your apps, so it can't be organized.");
         if (Path.Exists(Path.Combine(folder, ".git"))) throw new UserError("That folder is a code project, so it can't be organized.");
         if (File.GetAttributes(folder).HasFlag(FileAttributes.ReparsePoint)) throw new UserError("That folder is a link to somewhere else.");
-        if (IsInside(Folder, folder)) throw new UserError("The organizer keeps its own history in there, so it can't be organized.");
+        // Downloads and the like can hold loose parts of apps, but they are never an app themselves.
+        if (!Known(Environment.SpecialFolder.DesktopDirectory).Equals(folder, StringComparison.OrdinalIgnoreCase)
+            && !Known(Environment.SpecialFolder.MyDocuments).Equals(folder, StringComparison.OrdinalIgnoreCase)
+            && !Path.Combine(Known(Environment.SpecialFolder.UserProfile), "Downloads").Equals(folder, StringComparison.OrdinalIgnoreCase)
+            && FolderCheck.Read(folder) is { Care: Care.Protected, MostlyDocuments: false } check)
+            throw new UserError($"That folder can't be organized because {check.Reason}.");
+        if (IsInside(Folder, folder) || IsInside(RealPath.Of(Folder), folder)) throw new UserError("The organizer keeps its own history in there, so it can't be organized.");
     }
 
     public static bool IsSyncedByOneDrive(string folder) =>
-        IsInside(folder, Environment.GetEnvironmentVariable("OneDrive") ?? "");
+        Environment.GetEnvironmentVariable("OneDrive") is { } synced && (IsInside(folder, synced) || IsInside(RealPath.Of(folder), synced));
 
     private static bool IsInside(string folder, string parent) => parent.Length > 0
         && (folder + Path.DirectorySeparatorChar).StartsWith(

@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FileOrganizer.App.ViewModels"
+             x:Class="FileOrganizer.App.Views.ResultsView"
+             x:DataType="vm:ResultsViewModel">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+          <SolidColorBrush x:Key="Good" Color="#E2F2E5" />
+          <SolidColorBrush x:Key="GoodInk" Color="#1B5E2B" />
+          <!-- The same as Card, Hover and Line in App.axaml. -->
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#F0EFEB" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#E2E1DD" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#E2E1DD" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#C9C8C2" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#FFFFFF" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#E2E1DD" />
+        </ResourceDictionary>
+        <ResourceDictionary x:Key="Dark">
+          <SolidColorBrush x:Key="Good" Color="#1D3A26" />
+          <SolidColorBrush x:Key="GoodInk" Color="#B4E4BF" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#252524" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPointerOver" Color="#343432" />
+          <SolidColorBrush x:Key="ExpanderHeaderBackgroundPressed" Color="#3B3B39" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrush" Color="#3B3B39" />
+          <SolidColorBrush x:Key="ExpanderHeaderBorderBrushPointerOver" Color="#55544F" />
+          <SolidColorBrush x:Key="ExpanderContentBackground" Color="#252524" />
+          <SolidColorBrush x:Key="ExpanderContentBorderBrush" Color="#3B3B39" />
+        </ResourceDictionary>
+      </ResourceDictionary.ThemeDictionaries>
+      <Thickness x:Key="ExpanderContentPadding">16,4,16,12</Thickness>
+      <StreamGeometry x:Key="PreviewIcon">M12,4.5 C7,4.5 2.73,7.61 1,12 C2.73,16.39 7,19.5 12,19.5 C17,19.5 21.27,16.39 23,12 C21.27,7.61 17,4.5 12,4.5 Z M12,17 A5,5 0 0 1 12,7 A5,5 0 0 1 12,17 Z M12,9 A3,3 0 0 0 12,15 A3,3 0 0 0 12,9 Z</StreamGeometry>
+      <StreamGeometry x:Key="DoneIcon">M9,16.2 L4.8,12 L3.4,13.4 L9,19 L21,7 L19.6,5.6 Z</StreamGeometry>
+      <StreamGeometry x:Key="UndoIcon">M12.5,8 C9.85,8 7.45,8.99 5.6,10.6 L2,7 L2,16 L11,16 L7.38,12.38 C8.77,11.22 10.54,10.5 12.5,10.5 C16.04,10.5 19.05,12.81 20.1,16 L22.47,15.22 C21.08,11.03 17.15,8 12.5,8 Z</StreamGeometry>
+      <StreamGeometry x:Key="FileIcon">M6,2 A2,2 0 0 0 4,4 L4,20 A2,2 0 0 0 6,22 L18,22 A2,2 0 0 0 20,20 L20,8 L14,2 Z M13,9 L13,3.5 L18.5,9 Z</StreamGeometry>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Border.state">
+      <Setter Property="Background" Value="{DynamicResource Hover}" />
+      <Setter Property="Padding" Value="28,10" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource Ink}" />
+    </Style>
+    <Style Selector="Border.state.preview">
+      <Setter Property="Background" Value="{DynamicResource Pick}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource PickInk}" />
+    </Style>
+    <Style Selector="Border.state.done">
+      <Setter Property="Background" Value="{DynamicResource Good}" />
+      <Setter Property="TextElement.Foreground" Value="{DynamicResource GoodInk}" />
+    </Style>
+    <Style Selector="Border.state PathIcon"><Setter Property="Foreground" Value="{Binding $parent[Border].(TextElement.Foreground)}" /></Style>
+    <!-- Otherwise it is too pale to read. The class is needed, since it makes this count for more than the template. -->
+    <Style Selector="TextBox.clearButton /template/ TextBlock#PART_Placeholder"><Setter Property="Opacity" Value="1" /></Style>
+    <!-- The part that has the keyboard and is read aloud is inside the expander. -->
+    <Style Selector="Expander /template/ ToggleButton" x:DataType="vm:ResultGroup">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Label}" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="state" Classes.preview="{Binding IsPreview}" Classes.done="{Binding IsDone}">
+      <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="10">
+        <Panel Width="18" Height="18" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource PreviewIcon}" Width="18" Height="18" IsVisible="{Binding IsPreview}" />
+          <PathIcon Data="{StaticResource DoneIcon}" Width="18" Height="18" IsVisible="{Binding IsDone}" />
+          <PathIcon Data="{StaticResource UndoIcon}" Width="18" Height="18" IsVisible="{Binding IsAllBack}" />
+        </Panel>
+        <TextBlock Grid.Column="1" Text="{Binding State}" FontWeight="Bold" VerticalAlignment="Center" />
+        <TextBlock Grid.Column="2" Text="{Binding StateNote}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+    <StackPanel DockPanel.Dock="Top" Margin="28,18,28,14" Spacing="12">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="2" VerticalAlignment="Center">
+          <TextBlock Classes="title" Text="{Binding Headline}" AutomationProperties.LiveSetting="Polite" />
+          <TextBlock Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Button Name="OpenFolderButton" Content="Open folder" Command="{Binding OpenFolderCommand}" />
+          <Button Content="Undo everything" Command="{Binding UndoAllCommand}" IsVisible="{Binding CanUndo}" />
+          <Button Classes="main" Content="Organize" Command="{Binding OrganizeCommand}" IsVisible="{Binding CanOrganize}" />
+        </StackPanel>
+      </Grid>
+      <TextBlock Text="{Binding Message}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      <Grid ColumnDefinitions="240,*" ColumnSpacing="12" IsVisible="{Binding CanSearch}">
+        <TextBox Name="SearchBox" Classes="clearButton" Text="{Binding Search}" PlaceholderText="Find a file or folder" PlaceholderForeground="{DynamicResource Muted}" CornerRadius="6" VerticalAlignment="Center"
+                 AutomationProperties.Name="Find a file or folder" />
+        <TextBlock Grid.Column="1" Classes="muted" Text="{Binding Found}" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite" />
+      </Grid>
+    </StackPanel>
+    <ScrollViewer Name="List">
+      <ItemsControl ItemsSource="{Binding Parts}" Margin="28,0,28,12">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="vm:ResultPart">
+            <StackPanel IsVisible="{Binding IsShown}" Margin="0,2,0,12">
+              <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8" AutomationProperties.HeadingLevel="2" />
+              <Border Classes="card" Padding="16,4" IsVisible="{Binding HasSources}">
+                <ItemsControl ItemsSource="{Binding Sources}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:SourceFolder">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" MinHeight="42">
+                        <PathIcon Data="{StaticResource FolderIcon}" Width="18" Height="18" Foreground="{DynamicResource Muted}" />
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Count}" VerticalAlignment="Center" />
+                        <Button Grid.Column="3" Classes="quiet" Content="Put all back" Command="{Binding PutBackCommand}" IsVisible="{Binding CanPutBack}" AutomationProperties.Name="{Binding PutBackLabel}" VerticalAlignment="Center" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </Border>
+              <ItemsControl ItemsSource="{Binding Groups}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate DataType="vm:ResultGroup">
+                    <Expander IsExpanded="{Binding IsOpen, Mode=TwoWay}" IsVisible="{Binding IsShown}" Margin="0,0,0,6">
+                      <Expander.Header>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10" RowSpacing="3" Margin="0,9">
+                          <Panel Width="18" Height="18">
+                            <PathIcon Data="{StaticResource FolderIcon}" Width="18" Height="18" Foreground="{DynamicResource Main}" IsVisible="{Binding IsFolder}" />
+                            <PathIcon Data="{StaticResource FolderIcon}" Width="18" Height="18" Foreground="{DynamicResource Muted}" IsVisible="{Binding HoldsFolders}" />
+                            <PathIcon Data="{StaticResource FileIcon}" Width="16" Height="16" Foreground="{DynamicResource Muted}" IsVisible="{Binding HoldsStayingFiles}" />
+                          </Panel>
+                          <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <Border Grid.Column="2" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="4" Padding="7,1" IsVisible="{Binding ShowsNew}" VerticalAlignment="Center">
+                            <TextBlock Text="New folder" FontSize="12" Foreground="{DynamicResource Muted}" />
+                          </Border>
+                          <TextBlock Grid.Column="3" Classes="muted" Text="{Binding Count}" VerticalAlignment="Center" MinWidth="50" TextAlignment="Right" />
+                          <Button Grid.Column="4" Grid.RowSpan="2" Classes="quiet" Content="Put all back" Command="{Binding PutBackAllCommand}" IsVisible="{Binding CanPutBackAll}"
+                                  AutomationProperties.Name="{Binding PutBackAllLabel}" VerticalAlignment="Center" />
+                          <Grid Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" ColumnDefinitions="Auto,*">
+                            <Border Background="{DynamicResource Check}" CornerRadius="4" Padding="8,1" Margin="0,0,8,0" IsVisible="{Binding IsMarked}" VerticalAlignment="Top">
+                              <TextBlock Text="Please check" FontSize="12" Foreground="{DynamicResource CheckInk}" />
+                            </Border>
+                            <TextBlock Grid.Column="1" Classes="muted" FontSize="12" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                          </Grid>
+                          <!-- Always in view, also while the group is closed. -->
+                          <ItemsControl Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4" ItemsSource="{Binding Warnings}" IsVisible="{Binding NeedsCheck}">
+                            <ItemsControl.ItemTemplate>
+                              <DataTemplate DataType="vm:GroupWarning">
+                                <Border Background="{DynamicResource Check}" CornerRadius="6" Padding="12,8" Margin="0,5,0,0" IsVisible="{Binding IsOpen}">
+                                  <StackPanel Spacing="6">
+                                    <TextBlock Text="{Binding Text}" FontSize="13" Foreground="{DynamicResource CheckInk}" TextWrapping="Wrap" />
+                                    <Button Content="{Binding PutBackText}" Command="{Binding PutBackCommand}" IsVisible="{Binding CanPutBack}" Padding="10,5" />
+                                  </StackPanel>
+                                </Border>
+                              </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                          </ItemsControl>
+                        </Grid>
+                      </Expander.Header>
+                      <StackPanel>
+                        <TextBlock Classes="muted" Text="Nothing is left in these after their files move. Undo brings them back." TextWrapping="Wrap" Margin="0,6,0,2" IsVisible="{Binding IsRemoval}" />
+                        <ItemsControl ItemsSource="{Binding Sections}">
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:ResultSection">
+                              <StackPanel>
+                                <TextBlock Text="{Binding Name}" IsVisible="{Binding HasName}" FontWeight="SemiBold" Margin="0,10,0,4" AutomationProperties.HeadingLevel="3" />
+                                <ItemsControl ItemsSource="{Binding Rows}">
+                                  <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+                                  </ItemsControl.ItemsPanel>
+                                  <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:ResultRow">
+                                      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,5" MinHeight="32">
+                                        <StackPanel VerticalAlignment="Center">
+                                          <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                                          <TextBlock Classes="muted" FontSize="12" Text="{Binding FromText}" IsVisible="{Binding HasFrom}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding FromText}" />
+                                          <TextBlock Classes="muted" FontSize="12" Text="{Binding Reason}" IsVisible="{Binding HasReason}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Classes="quiet" Content="Put back" Command="{Binding PutBackCommand}" IsVisible="{Binding CanPutBack}"
+                                                AutomationProperties.Name="{Binding PutBackLabel}" VerticalAlignment="Center" />
+                                        <TextBlock Grid.Column="1" Classes="muted" Text="Was put back" IsVisible="{Binding IsBack}" VerticalAlignment="Center" />
+                                      </Grid>
+                                    </DataTemplate>
+                                  </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                              </StackPanel>
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                      </StackPanel>
+                    </Expander>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

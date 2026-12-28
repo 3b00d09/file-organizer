@@ -27,21 +27,70 @@ It is built first for a modern Windows PC. Support then widens gradually to olde
 
 ## 3. Scope: what the app may touch
 
-The user picks one before each run:
-
-1. **Loose files only (default).** Sorts files sitting directly in the chosen folder. Existing folders can receive files, but nothing already inside them moves.
-2. **Restructure folders I pick.** Also reorganizes the contents of the selected folders.
-3. **Restructure everything.** Reorganizes all ordinary folders inside the chosen folder.
-
-The app may suggest folders worth restructuring, such as ones named `New folder (3)` or `stuff`, or ones with very mixed contents. It never restructures them without being told to.
+Loose files, directly in the chosen folder, are always sorted. Existing folders can receive files, but nothing already inside them moves unless the user ticks **Sort inside** for that folder.
 
 These are protected in every mode:
 
 - Git repositories, code projects, game installations, app folders, and other folders whose files depend on each other
 - Shortcuts, system folders, and anything the user has excluded
+- Loose files that need each other, such as a saved web page and its `_files` folder, a film and its subtitles, or a script and the files it opens
 - Files that are locked, still downloading, or still changing
 
 An uncertain file is never moved indirectly by moving its parent folder.
+
+Each folder gets one of three answers:
+
+| Answer | Example | What happens |
+|---|---|---|
+| Protected | A game, an app, a code or video project | Nothing is moved in or out, at any depth |
+| Unsure | One program among documents, a file that names others, a saved web page, mostly unknown file types | It is highlighted, so the user can ignore it, or check it and undo it |
+| Ordinary | Invoices, photos, mixed files | It can be sorted |
+
+The answer comes from file and folder names, and from which files mention each other. One file that needs others is enough for doubt, however many ordinary files are next to it. A folder inside a protected one is protected too, and doubt about a folder also covers parts of it, such as `images` or `data`. Choosing a protected folder as the one to organize is refused, unless most of its files are documents.
+
+### Ignored folders
+
+The start screen lists the folders inside the chosen one. Each opens to show its own, which are read only then. Every folder that isn't protected can be ignored:
+
+- Nothing goes into an ignored folder or anything inside it, at any depth. A file that fits only there stays where it is, with the reason.
+- The choice is remembered, also after clearing the history, and it counts when the folder is reached through a link or another drive letter.
+- It is checked again right before moving, in case the folder was ignored after the preview. If a choice can't be saved, nothing is sorted.
+- Choosing an ignored folder as the one to organize still works, but the start screen says so.
+
+### Screens
+
+- **Start:** pick a folder from a dialog, with one click for Downloads, Desktop or Documents, or by dropping it on the window. A folder that can't be organized is refused with the reason, and the one before stays.
+- **Preview and results:** a coloured strip says which of the two it is. Folders that need checking come first. With many files, a search box filters the list, but the buttons are always about all files.
+- **Undo:** one click puts back a single file, all files in one folder, all files that came from one folder, or everything.
+- **History:** each run shows its folder, when it was, how many files it sorted, and how many were put back. Folders the app wasn't sure about are saved with the run, so it stays marked until the files that doubt is about are back.
+
+### Sorting inside folders
+
+Nothing is ticked by default, and ticks are not saved. A tick covers everything below that folder, at any depth, and the preview always comes first. Files move to the same places as loose files would. Whole folders never move.
+
+- Protected and ignored folders are never opened. A folder the app is unsure about only counts if the user ticks that one itself, and the results then point it out.
+- Leaving a folder takes a higher score than a loose file needs: 95 for Conservative, 90 for Balanced, and 80 for Aggressive.
+- Files directly in the ticked folder can leave, and so can files below it in folders with names that say nothing, such as `New folder (2)`, or only what type of files they have, such as `Pictures`. The type of a file is enough there.
+- A subfolder with a real name, such as `Holiday 2022`, was probably arranged on purpose. Conservative and Balanced leave its files there, unless the user ticks that folder itself. Aggressive takes a file out if its topic is clear, but not for its type, and not if it is about the same thing as the folder. A year in a named folder, such as `Tax / 2022`, counts as a real name too.
+- A file that fits the folder it is in stays, in every mode.
+- If two files would get the same name in one folder, the first gets the place, loose files before others. The preview shows the rest as staying.
+- Code, programs, passwords, and files that need each other stay.
+- A file that is already in the right main folder stays, unless it can go deeper, such as from `Finance` or `Finance / New folder` to `Finance / Invoices`. `Bike Club / Invoices` is that club's own, so it stays too.
+- Files that the app placed before stay.
+- Each folder is judged by itself, so files in different folders never form a set. Course codes found in them do count for all files.
+- Folders and files whose names end in a space or a dot are left alone, since Windows can mistake them for others.
+- The app checks the folder again right before a file leaves it. It skips the file if the folder became protected or doubtful, or was ignored after the preview.
+- If the user stops a run, the results say how many files weren't moved yet.
+- It asks before reading more than 10,000 files.
+
+Folders that a run takes the last file out of are removed, up to and including the ticked one:
+
+- Only if nothing at all is left in them, not even a hidden file. The app never deletes a file to make a folder empty.
+- Only if the preview listed them.
+- Not if they were empty before, or if the app is unsure about them or a folder they are in.
+- Not if undo couldn't make the same folder again: one that Windows gave a role of its own, such as `Camera Roll`, one with its own settings for who may open it, or a compressed or encrypted one.
+- Not if the user stopped the run.
+- Undo brings all of them back, also after a crash. Putting back one file brings back only the folders it needs.
 
 ## 4. How cautious to be
 
@@ -122,7 +171,7 @@ Existing folders come before new ones. This works by name for now, in two ways:
 A folder is not used if:
 
 - its name says it was put away, such as `Old bills`, `Backup`, or `New folder (2)`
-- it is a code project, app, or game
+- it is a code project, app, or game, or might be one
 - its name is too common to mean much, such as `Final` or `Work`
 - two folders fit equally well
 - the files already in it are clearly about something else, unless the name is an exact match or a clear one
@@ -163,7 +212,8 @@ Each file has a **Why here?** view with its old and new paths, score, evidence, 
 This must work before the app is allowed to move real files.
 
 - Record each move in the history before making it, then confirm the result afterward.
-- After a crash, compare the history with the actual files before doing anything else.
+- After a crash, compare the history with the actual files before doing anything else. If the folder can't be found, such as on a drive that isn't plugged in, wait until it is back.
+- Never put a file back through a link, and never remove a link.
 - Undo only this app's own moves. Files that were already in a folder stay there.
 - Recreate missing original folders. Remove folders the app created only if they are empty.
 - If a file was edited, replaced, renamed, or moved since, or its old location is taken, explain the conflict and leave it alone.
@@ -178,7 +228,7 @@ Undo is not a backup. It cannot bring back deleted files or older versions of ed
 
 - Stay inside the chosen folder. Do not follow links or junctions out of it.
 - Never delete user files, overwrite anything, or discard duplicates. Skip name conflicts and report them.
-- Clean up empty folders only if this run emptied them, and record it so it can be undone.
+- Remove folders only if this run emptied them, and record each one before removing it, so it can be undone.
 - Warn when the folder is synced by OneDrive or a similar service. Do not trigger downloads of online-only files.
 - Sort private files such as ID documents, payslips, and bank statements like any others. Judge each one by itself, never as part of a set.
 - Leave files that appear to contain passwords, recovery codes, or keys in place, and flag them. Moving them could lock someone out.
