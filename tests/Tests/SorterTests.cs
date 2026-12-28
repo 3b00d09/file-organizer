@@ -62,6 +62,32 @@ public class SorterTests
         Assert.Equal("University/Mathematics", Place(Doc("a.pdf", "Semester 1 lectures: MATH9871, MATH9872. MATH9871 and MATH9872 exam."), courses: courses));
     }
 
+    // Made-up courses, each with what its files are about.
+    [Theory]
+    [InlineData("MATHS9871", "Maths 7A", "Nothing to see.", "University/Mathematics/Maths 7A")]
+    [InlineData("MATHS9017", null, "Nothing to see.", "University/Mathematics/MATHS9017")]
+    [InlineData("PROG9871", null, "Nothing to see.", "University/Programming/PROG9871")]
+    [InlineData("COMP9871", null, "Python and Java, with an arraylist and a hashmap.", "University/Programming/COMP9871")]
+    [InlineData("COMP9871", null, "Networks, cables, and routers.", "University/COMP9871")]
+    [InlineData("COMP9871", null, "A theorem, a proof, a lemma, and a matrix.", "University/COMP9871")] // theory of computing isn't maths
+    [InlineData("PHYSICS9871", "Physics 7A", "Calculus: an integral, a derivative, and a matrix.", "University/Physics 7A")] // uses maths, but isn't about it
+    [InlineData("ZORB9871", null, "Calculus: an integral, a derivative, and a matrix.", "University/Mathematics/ZORB9871")]
+    [InlineData("ZORB9871", null, "One integral.", "University/ZORB9871")]
+    [InlineData("BAKING9876", "Baking 7Z", "Flour.", "University/Baking 7Z")]
+    public void Courses_go_inside_their_subject(string code, string? label, string about, string expected)
+    {
+        var files = Enumerable.Range(1, 3).Select(i => Doc($"{code} {label} week {i}.pdf", $"Lecture notes, semester 1. {code} {label}. {about}")).ToArray();
+        Assert.All(PlaceAll(files), p => Assert.Equal(expected, p));
+    }
+
+    [Fact]
+    public void Two_courses_in_one_subject_leave_only_the_course_open()
+    {
+        var courses = CourseCatalog.Learn([Doc("MATHS9871 Maths 7A.pdf", "Lecture, semester"), Doc("MATHS9872 Maths 7B.pdf", "Lecture, semester")]);
+        Assert.Equal("University/Mathematics", Place(Doc("MATHS9871 and MATHS9872.pdf", "Lecture, semester. Maths 7A, Maths 7B."), courses: courses));
+        Assert.Equal("University/Mathematics/Maths 7B", Place(Doc("MATHS9872.pdf", "Lecture, semester"), courses: courses));
+    }
+
     private static string[] PlaceAll(params FileFacts[] files) => new Sorter(CourseCatalog.Learn(files)).SuggestAll(files)
         .Select(s => s.Decide(80)).Select(d => d.Outcome == Outcome.Sorted ? string.Join('/', d.Path) : d.Outcome.ToString()).ToArray();
 

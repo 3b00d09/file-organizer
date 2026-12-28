@@ -187,6 +187,14 @@ public sealed partial class FolderMatcher
             .OrderByDescending(f => IsNamed(f, path[^1])) // stable, so ties keep the shallowest first
             .FirstOrDefault(f => IsNamed(f, path[^1]) || !Disagrees(f.Path, path[0]))?.Path;
 
+        // A course can be in its subject or directly in University. Wherever its folder is, it stays the only one.
+        if (path is ["University", _, ..] && _courses.Courses.Any(c => c.FolderName == path[^1]) && Home(["University"]) is { } university)
+        {
+            var subjects = new[] { Categories.Mathematics.Name, Categories.Programming.Name }.OrderByDescending(path.Contains)
+                .Select(s => Home(["University", s])).OfType<IReadOnlyList<string>>().Where(s => StartsWith(s, university));
+            foreach (var place in subjects.Append(university))
+                if (Best(_folders.Where(f => f.Path.Count == place.Count + 1 && StartsWith(f.Path, place))) is { } course) return course;
+        }
         if (path.Count > 1 && Home(path.Take(path.Count - 1).ToList()) is { } parent)
         {
             var inside = Best(_folders.Where(f => f.Path.Count == parent.Count + 1 && StartsWith(f.Path, parent)));

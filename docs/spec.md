@@ -147,6 +147,8 @@ They come from three sources, in this order of preference:
 2. **Built-in categories**, such as Education, Finance, Programming, Entertainment, and Gaming. Their folders are created only when needed.
 3. **Invented categories**, found by grouping similar files. These come after v1. They need at least 3 distinct files and a clear, readable name.
 
+A course goes inside its subject if that is maths or programming, such as `University / Mathematics / Maths 1A`. The app goes by the course's code or name, or else by what most of its files are about. Courses such as physics use maths without being about it, so their files don't count. Other courses go directly in University. If a course already has a folder in either place, that one is used.
+
 New folders go at most 3 levels below the chosen folder by default.
 
 ### Looking at pictures
