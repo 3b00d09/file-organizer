@@ -81,10 +81,17 @@
                       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
                         <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="muted" Text="Already here" IsVisible="{Binding IsExisting}" VerticalAlignment="Center" />
+                        <Border Background="{DynamicResource Check}" CornerRadius="4" Padding="8,2" IsVisible="{Binding NeedsCheck}" VerticalAlignment="Center">
+                          <TextBlock Text="Please check" FontSize="12" Foreground="{DynamicResource CheckInk}" />
+                        </Border>
                       </StackPanel>
                       <TextBlock Grid.Column="2" Classes="muted" Text="{Binding Count}" VerticalAlignment="Center" />
                     </Grid>
                   </Expander.Header>
+                  <StackPanel>
+                  <Border Background="{DynamicResource Check}" CornerRadius="6" Padding="12,8" Margin="0,4" IsVisible="{Binding NeedsCheck}">
+                    <TextBlock Text="{Binding Warning}" Foreground="{DynamicResource CheckInk}" TextWrapping="Wrap" />
+                  </Border>
                   <ItemsControl ItemsSource="{Binding Sections}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate DataType="vm:ResultSection">
@@ -109,6 +116,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
+                  </StackPanel>
                 </Expander>
               </DataTemplate>
             </ItemsControl.ItemTemplate>

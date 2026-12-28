@@ -25,11 +25,12 @@ public sealed class Organizer(History history)
         var folders = new List<string>();
         var files = new List<Operation>();
         var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var checks = new Dictionary<string, FolderCheck>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var move in moves)
         {
             var target = Path.Combine([root, .. move.Folder, Path.GetFileName(move.Path)]);
-            var reason = CheckFolder(root, move.Folder)
+            var reason = CheckFolder(root, move.Folder, checks)
                 ?? (Path.Exists(target) || !targets.Add(target) ? "a file with that name is already there" : null);
             if (reason is not null)
             {
@@ -173,7 +174,7 @@ public sealed class Organizer(History history)
         }
     }
 
-    private static string? CheckFolder(string root, IReadOnlyList<string> names)
+    private static string? CheckFolder(string root, IReadOnlyList<string> names, Dictionary<string, FolderCheck> checks)
     {
         var path = root;
         foreach (var name in names)
@@ -184,7 +185,8 @@ public sealed class Organizer(History history)
             if (File.Exists(path)) return "a file has the same name as the folder it needs";
             if (!Directory.Exists(path)) continue;
             if (File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint)) return "that folder is a link to somewhere else";
-            if (ProtectedFolders.IsProtected(path)) return "that folder belongs to an app or a code project";
+            if (!checks.TryGetValue(path, out var check)) checks[path] = check = FolderCheck.Read(path);
+            if (check.RefusesFiles) return $"the folder \"{name}\" is protected because {check.Reason}";
         }
         return null;
     }

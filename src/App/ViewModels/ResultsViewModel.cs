@@ -38,6 +38,7 @@ public sealed partial class ResultsViewModel : ObservableObject
             .Select(i => (Folder: i.Target, Row: new ResultRow(i.Name, Explain.Why(i.Suggestion))));
         var folders = Folders(rows).ToList();
         foreach (var group in folders) group.IsExisting = Directory.Exists(Path.Combine(plan.Folder, group.Name));
+        Warn(plan, folders);
         return new(main, plan.Folder, 0, plan, [.. folders, .. LeftAlone(plan, [])], plan.Items.Count(i => i.Outcome != Outcome.Sorted));
     }
 
@@ -45,7 +46,8 @@ public sealed partial class ResultsViewModel : ObservableObject
     {
         var why = plan.Items.ToDictionary(i => i.Path, i => Explain.Why(i.Suggestion), StringComparer.OrdinalIgnoreCase);
         ResultsViewModel? results = null;
-        var folders = Folders(MovedRows(plan.Folder, operations, why, row => results!.PutBack(row)));
+        var folders = Folders(MovedRows(plan.Folder, operations, why, row => results!.PutBack(row))).ToList();
+        Warn(plan, folders);
         var left = LeftAlone(plan, report.Problems).ToList();
         return results = new(main, plan.Folder, report.RunId, null, [.. folders, .. left], left.Sum(g => g.Rows.Count));
     }
@@ -71,12 +73,26 @@ public sealed partial class ResultsViewModel : ObservableObject
             .GroupBy(r => string.Join(" / ", r.Folder.Skip(1))).OrderBy(s => s.Key, StringComparer.CurrentCultureIgnoreCase)
             .Select(s => new ResultSection(s.Key, s.Select(r => r.Row).ToList())).ToList()));
 
+    // Points out folders that might belong to an app or a project, and puts them first.
+    private static void Warn(Plan plan, List<ResultGroup> groups)
+    {
+        foreach (var group in groups)
+        {
+            var unsure = plan.UnsureFolders.Where(f => f.Key.Split(Path.DirectorySeparatorChar)[0].Equals(group.Name, StringComparison.OrdinalIgnoreCase))
+                .Select(f => $"\"{f.Key.Replace(Path.DirectorySeparatorChar.ToString(), " / ")}\" might be better left alone: {f.Value}.");
+            group.Warning = string.Join("\n", unsure);
+        }
+        groups.Sort((a, b) => b.NeedsCheck.CompareTo(a.NeedsCheck) is not 0 and var order ? order : b.Rows.Count.CompareTo(a.Rows.Count) is not 0 and var size ? size
+            : string.Compare(a.Name, b.Name, StringComparison.CurrentCultureIgnoreCase));
+    }
+
     private static IEnumerable<ResultGroup> LeftAlone(Plan plan, IReadOnlyList<Problem> problems)
     {
         ResultGroup Group(string name, IEnumerable<ResultRow> rows) => new(name, false, [new("", rows.ToList())]);
         ResultGroup[] groups =
         [
             Group("Couldn't be moved", problems.Select(p => new ResultRow(Path.GetFileName(p.Path), Sentence(p.Reason)))),
+            Group("Files that need each other, not moved", plan.Items.Where(i => i.Outcome == Outcome.Linked).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
             Group("Needs review", plan.Items.Where(i => i.Outcome is Outcome.Unsure or Outcome.Unreadable).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
             Group("Already in the right place", plan.Items.Where(i => i.Outcome == Outcome.Settled).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
             Group("Passwords and keys, not moved", plan.Items.Where(i => i.Outcome == Outcome.Private).Select(i => new ResultRow(i.Name, Explain.WhyNot(i)))),
@@ -148,6 +164,10 @@ public sealed partial class ResultGroup(string name, bool isFolder, IReadOnlyLis
 
     /// <summary>In a preview, true for folders the user already has.</summary>
     public bool IsExisting { get; set; }
+
+    /// <summary>Why the user should check what was put in this folder, or empty.</summary>
+    public string Warning { get; set; } = "";
+    public bool NeedsCheck => Warning.Length > 0;
 
     public IReadOnlyList<ResultSection> Sections => sections;
     public IReadOnlyList<ResultRow> Rows { get; } = sections.SelectMany(s => s.Rows).ToList();

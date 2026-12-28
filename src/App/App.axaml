@@ -18,6 +18,8 @@
           <SolidColorBrush x:Key="MainHover" Color="#194F92" />
           <SolidColorBrush x:Key="MainInk" Color="#FFFFFF" />
           <SolidColorBrush x:Key="Bad" Color="#A32D2D" />
+          <SolidColorBrush x:Key="Check" Color="#FBEBCB" />
+          <SolidColorBrush x:Key="CheckInk" Color="#6B4300" />
         </ResourceDictionary>
         <ResourceDictionary x:Key="Dark">
           <SolidColorBrush x:Key="Page" Color="#1B1B1A" />
@@ -31,6 +33,8 @@
           <SolidColorBrush x:Key="MainHover" Color="#A9CEF6" />
           <SolidColorBrush x:Key="MainInk" Color="#10243A" />
           <SolidColorBrush x:Key="Bad" Color="#F09595" />
+          <SolidColorBrush x:Key="Check" Color="#4A3510" />
+          <SolidColorBrush x:Key="CheckInk" Color="#F6D79A" />
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
       <StreamGeometry x:Key="FolderIcon">M2,6 A2,2 0 0 1 4,4 L9,4 L11,6.5 L20,6.5 A2,2 0 0 1 22,8.5 L22,18 A2,2 0 0 1 20,20 L4,20 A2,2 0 0 1 2,18 Z</StreamGeometry>

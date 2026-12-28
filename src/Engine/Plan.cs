@@ -10,6 +10,9 @@ public enum Mode { Conservative, Balanced, Aggressive }
 public sealed record PlanItem(string Path, FileIdentity? Identity, Suggestion Suggestion, Outcome Outcome, IReadOnlyList<string> Target, int Score)
 {
     public string Name => Suggestion.File.Name;
+
+    /// <summary>Another file or folder that needs this file next to it, if that is why it stays.</summary>
+    public string? WorksWith { get; init; }
 }
 
 /// <summary>Where each loose file in a folder should go. Creating a plan only reads files.</summary>
@@ -17,10 +20,10 @@ public sealed class Plan
 {
     private readonly IReadOnlyList<(string Path, FileIdentity? Identity, Suggestion Suggestion)> _files;
 
-    private Plan(string folder, Mode mode, IReadOnlyList<(string, FileIdentity?, Suggestion)> files, IReadOnlyList<Course> courses, FolderMatcher existing, int skipped, TimeSpan time)
+    private Plan(string folder, Mode mode, IReadOnlyList<(string, FileIdentity?, Suggestion)> files, IReadOnlyList<Course> courses, FolderMatcher existing, IReadOnlyList<IReadOnlySet<string>> linked, int skipped, TimeSpan time)
     {
         (Folder, Mode, _files, Courses, Skipped, Time) = (folder, mode, files, courses, skipped, time);
-        Items = _files.Select(f =>
+        Items = KeepTogether(_files.Select(f =>
         {
             var (outcome, path, score) = f.Suggestion.Decide(Threshold(mode));
             var own = f.Suggestion.OwnFolder;
@@ -31,7 +34,8 @@ public sealed class Plan
                 ? f.Suggestion with { Reasons = [general.Reason] } : f.Suggestion;
             var target = existing.Resolve(path);
             return new PlanItem(f.Path, f.Identity, suggestion, target.Count > 0 ? Outcome.Sorted : Outcome.Settled, target, score);
-        }).ToList();
+        }).ToList(), linked);
+        UnsureFolders = FindUnsure();
     }
 
     public string Folder { get; }
@@ -40,6 +44,44 @@ public sealed class Plan
     public IReadOnlyList<Course> Courses { get; }
     public int Skipped { get; }
     public TimeSpan Time { get; }
+
+    /// <summary>
+    /// Folders that would receive files but might belong to an app or a project, with the reason. The user must be
+    /// shown these. The key is the path below the chosen folder.
+    /// </summary>
+    public IReadOnlyDictionary<string, string> UnsureFolders { get; }
+
+    // Files that need each other only move if they are all code going to the same folder. Otherwise they all stay.
+    private List<PlanItem> KeepTogether(List<PlanItem> items, IReadOnlyList<IReadOnlySet<string>> linked)
+    {
+        foreach (var set in linked)
+        {
+            var members = items.Where(i => set.Contains(i.Name)).ToList();
+            var sorted = members.Where(i => i.Outcome == Outcome.Sorted).ToList();
+            if (sorted.Count == 0) continue;
+            var target = sorted[0].Target;
+            if (sorted.Count == set.Count && target[0] == "Programming"
+                && sorted.All(i => i.Suggestion.File.Kind == FileKind.Code && i.Target.SequenceEqual(target, StringComparer.OrdinalIgnoreCase)
+                    && !System.IO.Path.Exists(System.IO.Path.Combine([Folder, .. target, i.Name])))) continue;
+            foreach (var item in sorted)
+                items[items.IndexOf(item)] = item with { Outcome = Outcome.Linked, Target = [], WorksWith = set.Where(n => n != item.Name).Order(StringComparer.OrdinalIgnoreCase).First() };
+        }
+        return items;
+    }
+
+    private Dictionary<string, string> FindUnsure()
+    {
+        var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var target in Moves.Select(m => System.IO.Path.Combine([.. m.Folder])).Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            var folder = target;
+            while (!Directory.Exists(System.IO.Path.Combine(Folder, folder)) && System.IO.Path.GetDirectoryName(folder) is { Length: > 0 } parent) folder = parent;
+            if (!Directory.Exists(System.IO.Path.Combine(Folder, folder))) continue;
+            var check = FolderCheck.Within(Folder, System.IO.Path.Combine(Folder, folder));
+            if (check.Care != Care.Ordinary) found[target] = check.Reason;
+        }
+        return found;
+    }
 
     public IEnumerable<PlannedMove> Moves => Items
         .Where(i => i.Outcome == Outcome.Sorted && i.Identity is not null)
@@ -84,7 +126,7 @@ public sealed class Plan
         var courses = CourseCatalog.Learn(facts, knownCourses.Select(c => new Course(c.Code, c.Label)).ToList());
         var existing = ExistingFolders.Match(folder, courses, stop);
         var suggestions = new Sorter(courses).SuggestAll(facts).Select(s => s with { OwnFolder = existing.FindSpecific(s) }).ToList();
-        return new(folder, mode, files.Select((f, i) => (f.FullName, identities[i], suggestions[i])).ToList(), courses.Courses, existing, skipped, timer.Elapsed);
+        return new(folder, mode, files.Select((f, i) => (f.FullName, identities[i], suggestions[i])).ToList(), courses.Courses, existing, FolderCheck.Read(folder).Linked, skipped, timer.Elapsed);
     }
 
     /// <summary>Moves the files and remembers the courses, so a second run gives the same folders.</summary>

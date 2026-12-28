@@ -29,6 +29,7 @@ public static class Explain
     {
         Outcome.Settled => Why(item.Suggestion),
         Outcome.Private => $"May contain {(item.Suggestion.Sensitive == "private key" ? "a private key" : item.Suggestion.Sensitive)}, so it stays put",
+        Outcome.Linked => $"Works together with \"{item.WorksWith}\", so it stays put",
         Outcome.Unreadable => $"Couldn't tell: {item.Suggestion.File.Problem}",
         _ when item.Score > 0 => $"Maybe {string.Join(" / ", item.Suggestion.Path)}, but not sure enough",
         _ => "No clear clues",

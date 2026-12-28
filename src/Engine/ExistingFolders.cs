@@ -31,10 +31,13 @@ internal static class ExistingFolders
         var next = new Queue<IReadOnlyList<string>>([[]]);
         while (next.TryDequeue(out var parent) && found.Count < MaxFolders)
         {
+            var holder = FolderCheck.Read(Path.Combine([root, .. parent]));
             foreach (var folder in Children(Path.Combine([root, .. parent])))
             {
-                const FileAttributes special = FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint;
-                if ((folder.Attributes & special) != 0 || FolderMatcher.IsPutAway(folder.Name) || ProtectedFolders.IsProtected(folder.FullName)) continue;
+                if (FolderMatcher.IsPutAway(folder.Name) || holder.IsLinked(folder.Name)) continue;
+                // An unsure folder is left out too, unless the only doubt is about files that are already in it.
+                var check = FolderCheck.Read(folder.FullName);
+                if (check.Care == Care.Protected || (check.Care == Care.Unsure && !check.OnlyItsFiles)) continue;
                 IReadOnlyList<string> path = [.. parent, folder.Name];
                 found.Add(path);
                 if (path.Count < MaxDepth) next.Enqueue(path);

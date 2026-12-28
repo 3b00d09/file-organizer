@@ -39,9 +39,20 @@ These are protected in every mode:
 
 - Git repositories, code projects, game installations, app folders, and other folders whose files depend on each other
 - Shortcuts, system folders, and anything the user has excluded
+- Loose files that need each other, such as a saved web page and its `_files` folder, a film and its subtitles, or a script and the files it opens
 - Files that are locked, still downloading, or still changing
 
 An uncertain file is never moved indirectly by moving its parent folder.
+
+Each folder gets one of three answers:
+
+| Answer | Example | What happens |
+|---|---|---|
+| Protected | A game, an app, a code or video project, a saved web page | Nothing is moved in or out, at any depth |
+| Unsure | One program among documents, mostly unknown file types | It is used only if nothing else fits, and it is highlighted so the user can check it and undo it |
+| Ordinary | Invoices, photos, mixed files | It can be sorted |
+
+The answer comes from file and folder names, and from which files mention each other. A folder inside a protected one is protected too. Choosing a protected folder as the one to organize is refused, unless most of its files are documents.
 
 ## 4. How cautious to be
 
@@ -122,7 +133,7 @@ Existing folders come before new ones. This works by name for now, in two ways:
 A folder is not used if:
 
 - its name says it was put away, such as `Old bills`, `Backup`, or `New folder (2)`
-- it is a code project, app, or game
+- it is a code project, app, or game, or might be one
 - its name is too common to mean much, such as `Final` or `Work`
 - two folders fit equally well
 - the files already in it are clearly about something else, unless the name is an exact match or a clear one

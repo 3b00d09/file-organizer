@@ -143,6 +143,27 @@ public sealed class WindowTests : IDisposable, IFolderAccess
     });
 
     [Fact]
+    public Task Folders_it_is_not_sure_about_are_highlighted() => Run(async main =>
+    {
+        Directory.CreateDirectory(Path.Combine(_folder, "Finance"));
+        File.WriteAllText(Path.Combine(_folder, "Finance", "helper.dll"), "x");
+        for (var i = 0; i < 4; i++) File.WriteAllText(Path.Combine(_folder, "Finance", $"note {i}.txt"), "Hello there");
+        Add("Pancakes.html", "<p>Hello there</p>");
+        Directory.CreateDirectory(Path.Combine(_folder, "Pancakes_files"));
+
+        Click("Organize");
+        await Until(() => main.Page is ResultsViewModel { CanUndo: true }, "the results");
+        var groups = ((ResultsViewModel)main.Page).Groups;
+        Assert.True(groups[0] is { Name: "Finance", NeedsCheck: true });
+        Assert.Contains("app or a game", groups[0].Warning);
+        Assert.DoesNotContain(groups.Skip(1), g => g.NeedsCheck);
+        Assert.Contains(Shown<TextBlock>(), t => t.Text == "Please check");
+        Shown<Expander>().First().IsExpanded = true;
+        await Until(() => Shown<TextBlock>().Any(t => t.Text == groups[0].Warning), "the reason");
+        await Shot("12-please-check");
+    });
+
+    [Fact]
     public Task Clearing_the_history_asks_first_and_leaves_files_alone() => Run(async main =>
     {
         Click("Organize");

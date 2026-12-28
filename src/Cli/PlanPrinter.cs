@@ -17,6 +17,8 @@ internal static class PlanPrinter
             foreach (var i in group) Console.WriteLine($"  {i.Score,3}  {i.Name}  <- {Why(i)}");
         }
 
+        foreach (var (folder, reason) in plan.UnsureFolders) Console.WriteLine($"\nPlease check \"{folder}\", because {reason}.");
+
         var left = plan.Items.Where(i => i.Outcome != Outcome.Sorted).ToList();
         Console.WriteLine($"\nLeft where they are ({left.Count})");
         foreach (var i in left)
@@ -43,6 +45,7 @@ internal static class PlanPrinter
     private static string Status(PlanItem i) => i.Outcome switch
     {
         Outcome.Settled => "already in the right place",
+        Outcome.Linked => $"works together with \"{i.WorksWith}\"",
         Outcome.Private => $"private ({i.Suggestion.Sensitive})",
         Outcome.Unreadable => $"can't tell: {i.Suggestion.File.Problem}",
         _ => "not sure",

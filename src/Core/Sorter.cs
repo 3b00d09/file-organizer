@@ -1,7 +1,10 @@
 namespace FileOrganizer.Core;
 
-/// <summary>Settled means the chosen folder is already the right place for the file.</summary>
-public enum Outcome { Sorted, Settled, Unsure, Private, Unreadable }
+/// <summary>
+/// Settled means the chosen folder is already the right place for the file. Linked means that other files or folders
+/// next to it need it, so it stays.
+/// </summary>
+public enum Outcome { Sorted, Settled, Unsure, Private, Unreadable, Linked }
 
 public sealed record Suggestion(FileFacts File, IReadOnlyList<string> Path, IReadOnlyList<int> Scores)
 {
