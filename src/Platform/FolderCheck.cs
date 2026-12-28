@@ -137,7 +137,8 @@ public sealed partial class FolderCheck
 
         if (l.Count([".jar"]) > 0) return Maybe("it might hold mods or parts of an app");
         if (l.Count([".opf"]) > 0) return Maybe("it might belong to an e-book app");
-        if (l.Unknown >= 2 && l.Unknown * 2 >= l.Files.Count) return Maybe("it mostly has files the organizer doesn't know");
+        if (l.Logs > 0 && l.Logs == l.Files.Count) return Maybe("it only has log files, which an app might still use");
+        if (l.Unknown > 0 && l.Unknown * 2 >= l.Files.Count) return Maybe("it mostly has files the organizer doesn't know");
         if (l.Code > 0 && l.Code * 4 >= l.Files.Count) return new(Care.Unsure, "it has code that might use the other files", onlyItsFiles: true);
         if (l.Pages > 0 && l.Pictures > 0) return new(Care.Unsure, "it has web pages that might use the pictures", onlyItsFiles: true);
         return new(Care.Ordinary, "");
@@ -163,11 +164,12 @@ public sealed partial class FolderCheck
                 Files.Add(entry.Name);
                 if (entry is FileInfo file && ((int)file.Attributes & (int)(FileAttributes.Offline | FileAttributes.ReparsePoint) | ((int)file.Attributes & 0x440000)) == 0) Readable.Add(entry.Name);
 
-                if (type is ".exe" or ".msi" or ".scr")
+                if (type is ".exe" or ".msi")
                 {
-                    if (type != ".msi" && !IsInstaller(entry.Name)) Programs++;
+                    if (IsProgram(entry.Name)) Programs++;
                     continue;
                 }
+                if (type == ".log") Logs++;
                 var known = FileTypes.Documents.Contains(type);
                 if (known) Documents++;
                 if (FileTypes.Media.Contains(type)) Media++;
@@ -181,8 +183,8 @@ public sealed partial class FolderCheck
                 }
                 else if (FileTypes.Scripts.Contains(type)) Support++;
             }
-            // "setup.exe" alone is an installer, but next to its data it is a program like any other.
-            if (HasFile("setup.exe") || HasFile("install.exe")) Programs += Support > 0 ? 1 : 0;
+            // An installer works by itself, but one that has settings or data next to it is a program like any other.
+            if (Support > 0) Programs += Files.Count(f => f.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) && IsInstaller(f));
             if (Any([".jar"]) && (Any(FileTypes.Scripts) || HasFolder("lib") || HasFolder("libs"))) Programs++;
         }
 
@@ -200,6 +202,7 @@ public sealed partial class FolderCheck
         public int Pictures { get; }
         public int Pages { get; }
         public int Code { get; }
+        public int Logs { get; }
         public int Unknown { get; }
 
         /// <summary>Files that programs often need, such as settings and data.</summary>

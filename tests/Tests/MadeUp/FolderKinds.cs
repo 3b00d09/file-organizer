@@ -306,6 +306,15 @@ internal sealed record FolderKind(string Name, Care Care, string[]? Titles, Acti
             f.Binary($"DSC_{3000 + i}.nef");
             f.Text($"DSC_{3000 + i}.xmp", "<x:xmpmeta/>");
         })),
+        Safe("App with install in its name", null, f =>
+        {
+            var name = $"{f.Word()}Installer";
+            f.Binaries($"{name}.exe", $"{name}.pdb");
+            f.Text($"{name}.exe.config", "<configuration/>");
+            f.Text("readme.txt", "Run this first.");
+        }),
+        Maybe("Only log files", ["logs", "output"], f => f.Several(1, 5, i => f.Text($"{f.Word()}{i}.log", "Started. Stopped."))),
+        Maybe("One file of an unknown type", ["Saved", "Settings"], f => f.Binary($"{f.Word()}.dat")),
         Maybe("One 3D scene among documents", ["Old uni work", "Assorted"], f =>
         {
             f.Binary("cup.blend");

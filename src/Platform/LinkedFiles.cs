@@ -25,7 +25,7 @@ internal static partial class LinkedFiles
     private static readonly HashSet<string> Discs = Set(".cue", ".bin", ".img", ".ccd", ".mds", ".mdf", ".iso");
     private static readonly HashSet<string> MapParts = Set(".shp", ".shx", ".dbf", ".prj", ".cpg", ".sbn", ".sbx");
     private static readonly HashSet<string> RawPhotos = Set(".raw", ".cr2", ".cr3", ".nef", ".arw", ".dng", ".rw2", ".orf");
-    private static readonly HashSet<string> ProgramParts = Set(".dat", ".ini", ".config", ".cfg", ".pak", ".bin", ".dll", ".json", ".xml", ".jar", ".db", ".manifest");
+    private static readonly HashSet<string> ProgramParts = Set(".dat", ".ini", ".config", ".cfg", ".pak", ".bin", ".dll", ".json", ".xml", ".jar", ".db", ".manifest", ".pdb");
 
     // What can be left out when naming a file, by the type of the file that names it
     private static readonly Dictionary<string, string[]> LeftOut = new(StringComparer.OrdinalIgnoreCase)
