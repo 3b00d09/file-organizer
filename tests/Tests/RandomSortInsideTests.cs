@@ -24,8 +24,13 @@ public sealed class RandomSortInsideTests
     private static readonly HashSet<string> OnlyType = [".jpg", ".png", ".mp3", ".ogg", ".wav", ".mp4", ".ttf", ".stl", ".rar", ".exe"];
     private static readonly HashSet<string> Code = [".py", ".js", ".java", ".c", ".h", ".rs", ".php", ".bat", ".ipynb", ".jar", ".dll"];
 
+    private static readonly HashSet<string> Broad = ["University", "Education", "Programming", "Finance", "Career", "Personal"];
+
     // "Stuff (2)" is a second folder with that name.
     private static bool SaysNothing(string name) => Empty.Contains(System.Text.RegularExpressions.Regex.Replace(name, @" \(\d+\)$", ""));
+
+    // "Pictures" only says what type its files have, so it isn't a reason to keep them there.
+    private static bool Tells(string name) => !SaysNothing(name) && name != "Pictures";
 
     /// <summary>Different ways to tick folders, as paths below the PC.</summary>
     private static IEnumerable<IReadOnlyList<string>> Ticks(MadeUpPc pc, PcSnapshot before)
@@ -81,9 +86,11 @@ public sealed class RandomSortInsideTests
             // A folder with the same name as the file was made for it. Otherwise only its type speaks for moving it.
             var target = Path.GetDirectoryName(to)!;
             if (Path.GetFileName(file).Contains(Path.GetFileName(target), StringComparison.OrdinalIgnoreCase)) continue;
-            // "Sort later / Pictures" only says what type its files have, so they may join the others in the main "Pictures".
-            if (OnlyType.Contains(type) && folder[tick.Length..].Split('\\', StringSplitOptions.RemoveEmptyEntries)
-                .FirstOrDefault(n => !SaysNothing(n) && !(n == "Pictures" && MadeUpPc.IsIn(target, "Pictures"))) is { } telling)
+            // The names from the ticked folder on, with that one.
+            var fromTick = folder[(tick.LastIndexOf('\\') + 1)..].Split('\\');
+            if (Broad.Contains(target) && fromTick.FirstOrDefault(Tells) is { } named && !MadeUpPc.IsIn(target, folder))
+                yield return $"moved to a folder that says less than \"{named}\": {move}";
+            if (OnlyType.Contains(type) && fromTick.FirstOrDefault(Tells) is { } telling)
                 yield return $"moved for its type only, out of \"{telling}\": {move}";
             // Already in the right main folder, and in one of the user's own folders there.
             var names = folder.Split('\\');

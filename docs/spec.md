@@ -71,8 +71,10 @@ Nothing is ticked by default, and ticks are not saved. A tick covers everything 
 - Protected and ignored folders are never opened. A folder the app is unsure about only counts if the user ticks that one itself, and the results then point it out.
 - Leaving a folder takes a higher score than a loose file needs: 95 for Conservative, 90 for Balanced, and 80 for Aggressive.
 - Files directly in the ticked folder can leave, and so can files below it in folders with names that say nothing, such as `New folder (2)`, or only what type of files they have, such as `Pictures`. The type of a file is enough there.
-- A subfolder with a real name, such as `Holiday 2022`, was probably arranged on purpose. Conservative and Balanced leave its files there, unless the user ticks that folder itself. Aggressive takes a file out if its topic is clear, but not for its type, and not if it is about the same thing as the folder. A year in a named folder, such as `Tax / 2022`, counts as a real name too.
+- A ticked folder with a real name only loses files to a folder that says more about them. Its lecture notes don't go to `University` as a whole, or its photos to `Photos`, but an invoice still goes to `Finance / Invoices`. Files about the same thing as the folder stay too.
+- A subfolder with a real name, such as `Holiday 2022`, was probably arranged on purpose. Conservative and Balanced leave its files there, unless the user ticks that folder itself. Aggressive takes files out by the same rule as for a ticked one. A year in a named folder, such as `Tax / 2022`, counts as a real name too.
 - A file that fits the folder it is in stays, in every mode.
+- Maths that isn't clearly from a course goes to `Education / Mathematics`, or to `University / Mathematics` if there is one already or other loose files go there. That way a run doesn't make two maths folders.
 - If two files would get the same name in one folder, the first gets the place, loose files before others. The preview shows the rest as staying.
 - Code, programs, passwords, and files that need each other stay.
 - A file that is already in the right main folder stays, unless it can go deeper, such as from `Finance` or `Finance / New folder` to `Finance / Invoices`. `Bike Club / Invoices` is that club's own, so it stays too.

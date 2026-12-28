@@ -63,6 +63,21 @@ public sealed class Plan
             return new PlanItem(f.Path, f.Identity, suggestion, target.Count > 0 ? Outcome.Sorted : Outcome.Settled, target, score);
         }).ToList();
 
+    // Maths that isn't clearly from a course goes to Education. That would be a second maths folder if there is one in
+    // University already, or if other loose files go there. Files in folders don't count, so a tick changes nothing here.
+    private static bool HasUniversityMaths(string root, int threshold, IReadOnlyList<Found> loose, FolderMatcher existing, IgnoredFolders ignored)
+    {
+        var target = existing.Resolve(UniversityMaths);
+        if (ignored.Find(target) is not null || Directory.Exists(System.IO.Path.Combine([root, .. existing.Resolve(["Education"])]))) return false;
+        return Directory.Exists(System.IO.Path.Combine([root, .. target]))
+            || loose.Any(f => f.Suggestion.Decide(threshold) is { Outcome: Outcome.Sorted } d && d.Path.SequenceEqual(UniversityMaths));
+    }
+
+    private static Found OneMathsFolder(Found file) =>
+        file.Suggestion.Path is ["Education", "Mathematics"] ? file with { Suggestion = file.Suggestion with { Path = UniversityMaths } } : file;
+
+    private static readonly string[] UniversityMaths = ["University", "Mathematics"];
+
     // A file in a folder was often put there on purpose, so more has to speak for moving it than for a loose one.
     private static PlanItem Leave(PlanItem item, InsideFolder folder, Mode mode, FolderMatcher existing, IReadOnlySet<string> placed)
     {
@@ -90,12 +105,20 @@ public sealed class Plan
         // "Bike Club / Invoices" is for that club's invoices.
         if (!straight && item.Suggestion.Path.Append(item.Target[^1]).Any(n => existing.IsNameFor(names[^1], n)) && names.SkipLast(1).Any(n => !FolderMatcher.SaysNothing(n)))
             return Stay(Outcome.Settled, $"It's already in \"{string.Join(" / ", names)}\"");
-        // Folders that someone named on purpose keep their files, unless the user ticked that one itself. Aggressive
-        // still takes files out by their topic, but not if they are about the same thing as the folder.
-        if (!straight && FolderMatcher.Telling(names, folder.Ticked) is { } telling && (mode != Mode.Aggressive
-            || Sorter.IsByType(item.Suggestion.OwnFolder is { } own && ReferenceEquals(own.Path, item.Target) ? [] : item.Suggestion.Path)
-            || names.Any(n => !FolderMatcher.SaysNothing(n) && FolderMatcher.IsAbout(item.Suggestion.File, n))))
+        // Folders that someone named on purpose keep their files. Only Aggressive takes any out, unless the user ticked
+        // that one itself.
+        if (straight) return item;
+        if (mode != Mode.Aggressive && FolderMatcher.Telling(names, folder.Ticked) is { } telling)
             return Stay(Outcome.Unsure, $"\"{telling}\" looks like a folder you named on purpose");
+        // Even then, a file only leaves for a folder that says more about it. Otherwise a tick would turn tidy folders
+        // into one big heap, such as all lecture notes in University.
+        if (FolderMatcher.Telling(names, folder.Ticked - 1) is { } named)
+        {
+            var own = item.Suggestion.OwnFolder is { } o && ReferenceEquals(o.Path, item.Target);
+            var path = item.Suggestion.Decide(InsideThreshold(mode)).Path;
+            if ((!own && (Sorter.IsByType(path) || Sorter.IsBroad(path))) || names.Any(n => !FolderMatcher.SaysNothing(n) && FolderMatcher.IsAbout(item.Suggestion.File, n)))
+                return Stay(Outcome.Unsure, $"It fits no folder that says more about it than \"{named}\"");
+        }
         return item;
     }
 
@@ -238,6 +261,11 @@ public sealed class Plan
         }
         var top = Judge(loose.Count);
         var below = within.Folders.Select(f => (f, (IReadOnlyList<Found>)Judge(f.Files.Count))).ToList();
+        if (HasUniversityMaths(folder, Threshold(mode), top, existing, off))
+        {
+            top = top.Select(OneMathsFolder).ToList();
+            below = below.Select(b => (b.f, (IReadOnlyList<Found>)b.Item2.Select(OneMathsFolder).ToList())).ToList();
+        }
         var plan = new Plan(folder, mode, top, below, courses.Courses, existing, off, (placed ?? []).ToHashSet(StringComparer.OrdinalIgnoreCase), skipped, timer.Elapsed) { LeftFolders = within.Left };
         plan.EmptiedFolders = EmptyFolders.After(within.Removable, plan.Moves.Select(m => (m.Path, System.IO.Path.Combine([folder, .. m.Folder, System.IO.Path.GetFileName(m.Path)]))).ToList())
             .Select(f => System.IO.Path.GetRelativePath(folder, f)).Order(StringComparer.CurrentCultureIgnoreCase).ToList();

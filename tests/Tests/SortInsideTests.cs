@@ -12,6 +12,7 @@ public sealed class SortInsideTests : IDisposable
 {
     private const string Invoice = "Invoice number, bill to, amount due, subtotal";
     private const string Recipe = "Ingredients: 2 tbsp flour. Preheat the oven. Recipe by Robin Example.";
+    private const string Lecture = "Lecture notes for the tutorial. Coursework, semester, seminar, syllabus.";
     private const string Vague = "Hello there, see you soon at the club.";
     private const string Sound = "not really a sound";
     private readonly string _base = Directory.CreateTempSubdirectory("organizer-inside-").FullName;
@@ -133,10 +134,10 @@ public sealed class SortInsideTests : IDisposable
         {
             var plan = Preview(Mode.Balanced, ticked);
             Assert.Equal(3, plan.Items.Count);
-            Assert.Equal("Music", Place(plan, "Heap/Holiday 2022/kettle.mp3")); // ticked itself, so its name doesn't hold it back
+            Assert.Equal("Unsure", Place(plan, "Heap/Holiday 2022/kettle.mp3")); // ticked itself, but "Music" says less about it
         }
         Assert.Equal("Unsure", Place("Heap/Holiday 2022/kettle.mp3", "Heap"));
-        ThereAndBack(3, "Heap", "Heap/Holiday 2022");
+        ThereAndBack(2, "Heap", "Heap/Holiday 2022");
     }
 
     [Fact]
@@ -341,6 +342,58 @@ public sealed class SortInsideTests : IDisposable
             Assert.Equal(free ? ("Music", "Fonts", "Photos") : ("Unsure", "Unsure", "Unsure"),
                 (Place(plan, folder + "/kettle.mp3"), Place(plan, folder + "/crumpet.ttf"), Place(plan, folder + "/IMG_2001.jpg")));
         }
+    }
+
+    [Theory]
+    [InlineData("Week 3 pack", false)]
+    [InlineData("Week 3 pack/New folder", true)] // the user ticked only the heap in it
+    [InlineData("New folder/Week 3 pack", false)]
+    [InlineData("Heap", true)]
+    [InlineData("Old mess (2)", true)]
+    public void A_ticked_folder_with_a_real_name_only_loses_files_to_a_more_specific_one(string folder, bool free)
+    {
+        Add(folder + "/Hazel.txt", Lecture); // only fits University as a whole
+        Add(folder + "/Birch.txt");
+        Add(folder + "/Cedar.txt", Recipe); // a folder without subfolders is as specific as it gets
+        Add(folder + "/kettle.mp3", Sound);
+        foreach (var mode in Enum.GetValues<Mode>())
+        {
+            var plan = Preview(mode, folder);
+            Assert.Equal(free ? ("University", "Music") : ("Unsure", "Unsure"), (Place(plan, folder + "/Hazel.txt"), Place(plan, folder + "/kettle.mp3")));
+            Assert.Equal(("Finance/Invoices", "Recipes"), (Place(plan, folder + "/Birch.txt"), Place(plan, folder + "/Cedar.txt")));
+            if (!free) Assert.Equal("It fits no folder that says more about it than \"Week 3 pack\"", plan.Items.Single(i => i.Name == "Hazel.txt").StaysBecause);
+            if (!free) Assert.Empty(plan.EmptiedFolders);
+        }
+    }
+
+    [Theory]
+    [InlineData("Birch papers", false)] // half of the words in its name are in the file
+    [InlineData("Zorbing club", true)]
+    public void A_ticked_folder_keeps_files_that_are_about_its_name(string folder, bool leaves)
+    {
+        Add(folder + "/Birch.txt");
+        foreach (var mode in Enum.GetValues<Mode>()) Assert.Equal(leaves ? "Finance/Invoices" : "Unsure", Place(Preview(mode, folder), folder + "/Birch.txt"));
+    }
+
+    [Fact]
+    public void There_is_only_one_new_maths_folder()
+    {
+        const string sums = "Calculus: integral, derivative, matrix, theorem, eigenvalue, differential equation.";
+        Add("Acme.txt", sums);
+        Assert.Equal("Education/Mathematics", Place("Acme.txt"));
+        Add("Heap/Hazel.txt", Lecture + " " + sums);
+        Assert.Equal(("Education/Mathematics", "University/Mathematics"), (Place("Acme.txt", "Heap"), Place("Heap/Hazel.txt", "Heap"))); // a tick doesn't change loose files
+
+        Add("Hazel.txt", Lecture + " " + sums);
+        Assert.Equal(("University/Mathematics", "University/Mathematics"), (Place("Acme.txt"), Place("Hazel.txt")));
+        Folder("Education");
+        Assert.Equal("Education/Mathematics", Place("Acme.txt")); // the user has both
+        Directory.Delete(In("Education"));
+        File.Delete(In("Hazel.txt"));
+        Folder("Uni/Maths");
+        Assert.Equal("Uni/Maths", Place("Acme.txt"));
+        _history.SetIgnored(In("Uni"), true);
+        Assert.Equal("Education/Mathematics", Place("Acme.txt"));
     }
 
     [Theory]
