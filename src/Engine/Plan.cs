@@ -70,7 +70,7 @@ public sealed class Plan
         var target = existing.Resolve(UniversityMaths);
         if (ignored.Find(target) is not null || Directory.Exists(System.IO.Path.Combine([root, .. existing.Resolve(["Education"])]))) return false;
         return Directory.Exists(System.IO.Path.Combine([root, .. target]))
-            || loose.Any(f => f.Suggestion.Decide(threshold) is { Outcome: Outcome.Sorted } d && d.Path.SequenceEqual(UniversityMaths));
+            || loose.Any(f => f.Suggestion.Decide(threshold) is { Outcome: Outcome.Sorted } d && d.Path.Take(2).SequenceEqual(UniversityMaths));
     }
 
     private static Found OneMathsFolder(Found file) =>

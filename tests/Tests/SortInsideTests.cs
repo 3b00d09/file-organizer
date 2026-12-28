@@ -397,6 +397,41 @@ public sealed class SortInsideTests : IDisposable
     }
 
     [Theory]
+    [InlineData("", "University/Mathematics/Maths 7A")]
+    [InlineData("University/Maths 7A", "University/Maths 7A")] // made by version 0.2.0
+    [InlineData("Uni/MATHS9871", "Uni/MATHS9871")]
+    [InlineData("Uni/Maths", "Uni/Maths/Maths 7A")]
+    [InlineData("Uni/Programming/Maths 7A", "Uni/Programming/Maths 7A")] // where the user wants it
+    [InlineData("University/Maths 7A;University/Mathematics/Maths 7A", "University/Mathematics/Maths 7A")]
+    [InlineData("Maths 7A", "Maths 7A")]
+    [InlineData("Maths", "Maths/Maths 7A")]
+    public void A_course_has_one_folder_wherever_it_is(string folders, string expected)
+    {
+        foreach (var folder in folders.Split(';', StringSplitOptions.RemoveEmptyEntries)) Folder(folder);
+        for (var i = 1; i <= 3; i++) Add($"MATHS9871 Maths 7A week {i}.txt", $"Lecture notes, semester 1. MATHS9871 Maths 7A.");
+        var before = Snapshot();
+        var plan = Preview(Mode.Balanced);
+        Assert.All(plan.Items, i => Assert.Equal(expected, string.Join('/', i.Target)));
+        var run = Apply(plan);
+        Assert.Empty(Preview(Mode.Balanced).Moves);
+        Add("MATHS9871 Maths 7A week 4.txt", "Lecture notes, semester 1. MATHS9871 Maths 7A.");
+        Assert.Equal(expected, Place("MATHS9871 Maths 7A week 4.txt")); // later files join the others
+        File.Delete(In("MATHS9871 Maths 7A week 4.txt"));
+        new Organizer(_history).Undo(run.RunId);
+        Assert.Equal(before, Snapshot());
+    }
+
+    [Fact]
+    public void A_course_keeps_its_folder_when_other_files_would_change_its_subject()
+    {
+        for (var i = 1; i <= 3; i++) Add($"ZORB9871 week {i}.txt", "Lecture notes, semester 1. ZORB9871. Calculus: an integral, a derivative, and a matrix.");
+        Assert.Equal("University/Mathematics/ZORB9871", Place("ZORB9871 week 1.txt"));
+        Apply(Preview(Mode.Balanced));
+        for (var i = 4; i <= 6; i++) Add($"ZORB9871 week {i}.txt", "Lecture notes, semester 1. ZORB9871. How to roll down a hill.");
+        Assert.Equal("University/Mathematics/ZORB9871", Place("ZORB9871 week 5.txt"));
+    }
+
+    [Theory]
     [InlineData("Heap/Birch Homes", "", false)] // the file is about the same thing as its folder
     [InlineData("Heap/Birch Homes/New folder", "", false)]
     [InlineData("Heap/Homes for Cedar", "", true)] // only one word of its name and text

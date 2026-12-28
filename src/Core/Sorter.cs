@@ -271,16 +271,22 @@ public sealed class Sorter(CourseCatalog courses)
         var programming = Build(file, Categories.Programming);
         // "1A" alone could be a flat number, so it needs other signs of course material to count fully.
         var looksLikeStudy = university.Own.Strength >= 2 || maths.Total >= 3 || programming.Total >= 3;
-        university.Children.AddRange(courses.Courses
-            .Select(c => new Node(c.FolderName, CourseEvidence(file, c, looksLikeStudy)))
-            .Where(n => n.Total > 0));
+        var found = courses.Courses.Select(c => (c.Subject, Node: new Node(c.FolderName, CourseEvidence(file, c, looksLikeStudy)))).Where(c => c.Node.Total > 0).ToList();
+        // A course in a subject goes inside that one, such as Mathematics / Maths 1A.
+        university.Children.AddRange(found.Where(c => c.Subject is null).Select(c => c.Node));
+        foreach (var subject in found.Where(c => c.Subject is not null).GroupBy(c => c.Subject!))
+        {
+            var node = new Node(subject.Key, Evidence.None);
+            node.Children.AddRange(subject.Select(c => c.Node));
+            university.Children.Add(node);
+        }
 
         // A subject isn't a rival of a course in that subject, so a clear course replaces both subjects.
         // One passing mention of a course isn't clear, but it does suggest study material.
         // If several courses are mentioned equally, none of them is clear, but their subject still can be.
-        var ranked = university.Children.Select(c => c.Total).OrderDescending().Take(2).ToList();
+        var ranked = found.Select(c => c.Node.Total).OrderDescending().Take(2).ToList();
         var clearCourse = ranked.Count > 0 && ranked[0] >= 6.5 && Score(ranked[0], ranked.ElementAtOrDefault(1)) >= 80;
-        var mentionsCourse = university.Children.Any(c => c.Total >= 4);
+        var mentionsCourse = found.Any(c => c.Node.Total >= 4);
         if (clearCourse)
         {
             // The subject still counts as a sign of study material, just not as a folder.

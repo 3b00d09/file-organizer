@@ -9,6 +9,9 @@ public sealed record Course(string Code, string? Label)
 
     /// <summary>The short part of the label, such as "1A".</summary>
     public string? Alias => Label?.Split(' ')[^1];
+
+    /// <summary>"Mathematics" or "Programming" if the course is clearly about that, or null. Its folder goes inside that one.</summary>
+    public string? Subject { get; init; }
 }
 
 /// <summary>
@@ -28,7 +31,7 @@ public sealed partial class CourseCatalog
     /// Courses remembered from earlier runs. They keep their names, so a second run gives the same folders
     /// even though the files that explained them have already been moved.
     /// </param>
-    public static CourseCatalog Learn(IEnumerable<FileFacts> files, IReadOnlyList<Course>? known = null)
+    public static CourseCatalog Learn(IReadOnlyCollection<FileFacts> files, IReadOnlyList<Course>? known = null)
     {
         known ??= [];
         var filesWithCode = new Dictionary<string, int>();
@@ -65,8 +68,40 @@ public sealed partial class CourseCatalog
             .Where(g => g.Count() > 1).Select(g => g.Key).Concat(known.Select(k => k.Label)).OfType<string>().ToHashSet();
         return new(courses
             .Select(c => c.Label is not null && shared.Contains(c.Label) ? c with { Label = null } : c)
-            .Concat(known).OrderBy(c => c.Code, StringComparer.Ordinal).ToList());
+            .Concat(known).OrderBy(c => c.Code, StringComparer.Ordinal).Select(c => c with { Subject = SubjectOf(c, files) }).ToList());
     }
+
+    // How codes and names of courses start. Other courses can be full of maths or code without being about it, so
+    // their files say nothing about their subject.
+    private static readonly string[] Maths = ["math", "algebra", "calculus"];
+    private static readonly string[] Coding = ["prog", "java", "pyth"];
+    private static readonly string[] Computing = ["comp", "csci", "cosc", "soft", "info"];
+    private static readonly string[] Others =
+    [
+        "phys", "astr", "chem", "biol", "bioc", "gene", "medi", "nurs", "psyc", "neur", "stat", "data", "econ", "acco", "accf", "acct", "fina", "busi", "mana", "mgmt", "mark",
+        "engi", "engg", "engr", "elec", "eeen", "mech", "civi", "aero", "robo", "arch", "geog", "geol", "eart", "envi", "ocea", "hist", "phil", "poli", "soci", "educ", "lawl", "musi",
+        "engl", "ling", "lite", "arts", "desi", "stud",
+    ];
+
+    /// <summary>The subject by the course's code or name, or else by what most of its files are about.</summary>
+    private static string? SubjectOf(Course course, IReadOnlyCollection<FileFacts> files)
+    {
+        bool Starts(string[] with) => with.Any(s => course.Code.StartsWith(s, StringComparison.OrdinalIgnoreCase) || course.Label?.StartsWith(s, StringComparison.OrdinalIgnoreCase) == true);
+        if (Starts(Maths)) return Categories.Mathematics.Name;
+        if (Starts(Coding)) return Categories.Programming.Name;
+        if (Starts(Others)) return null;
+
+        var own = files.Where(f => !f.FromPicture && (Codes(CleanName(f.Name)).Contains(course.Code) || Codes(f.Text).Contains(course.Code)
+            || (course.Label is { } label && (f.Name.Contains(label, StringComparison.OrdinalIgnoreCase) || f.Text.Contains(label, StringComparison.OrdinalIgnoreCase))))).ToList();
+        if (own.Count < 2) return null;
+        var about = own.Select(f => (Maths: Evidence.Of(f, Categories.Mathematics.Terms).Strength, Coding: Evidence.Of(f, Categories.Programming.Terms).Strength)).ToList();
+        bool Most(Func<(double Maths, double Coding), bool> clear) => about.Count(clear) * 2 > own.Count;
+        if (Most(a => a.Coding >= ClearSubject && a.Coding > a.Maths * 1.5)) return Categories.Programming.Name;
+        return !Starts(Computing) && Most(a => a.Maths >= ClearSubject && a.Maths > a.Coding * 1.5) ? Categories.Mathematics.Name : null;
+    }
+
+    /// <summary>More than one clue, so a passing mention of Python or an integral doesn't count.</summary>
+    private const double ClearSubject = 5;
 
     internal static string CleanName(string fileName) =>
         Path.GetFileNameWithoutExtension(fileName).Replace('_', ' ');
