@@ -13,7 +13,7 @@ concurrency:
 jobs:
   tests:
     runs-on: windows-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
     env:
       DOTNET_CLI_TELEMETRY_OPTOUT: 1
       DOTNET_NOLOGO: 1
@@ -33,7 +33,7 @@ jobs:
         run: |
           mkdir -p shots
           failed=0
-          run() { dotnet test tests/Tests --no-build --filter "$2" --logger "console;verbosity=normal" > "$1.log" 2>&1; }
+          run() { timeout 240 dotnet test tests/Tests --no-build --filter "$2" --blame-hang-timeout 60s --blame-hang-dump-type none --logger "console;verbosity=normal" > "$1.log" 2>&1; }
           run other 'FullyQualifiedName!~WindowTests&FullyQualifiedName!~.PictureTests' & a=$!
           SHOTS="$(cygpath -w "$PWD/shots")" run window 'FullyQualifiedName~WindowTests' & b=$!
           run pictures 'FullyQualifiedName~.PictureTests' & c=$!
