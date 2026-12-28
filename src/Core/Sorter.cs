@@ -54,6 +54,10 @@ public sealed class Sorter(CourseCatalog courses)
     /// <summary>True if a suggestion only goes by the type or the looks of a file.</summary>
     public static bool IsByType(IReadOnlyList<string> path) => path.Count > 0 && TypeFolders.Contains(path[0]);
 
+    /// <summary>True for a main folder that is only used when it isn't clear which of its subfolders fits, such as University.</summary>
+    public static bool IsBroad(IReadOnlyList<string> path) =>
+        path is ["University" or "Education" or "Programming"] || (path is [var main] && Categories.General.Any(c => c.Name == main && c.Children.Length > 0));
+
     /// <summary>One clue is never enough for Balanced, however often it is repeated.</summary>
     private const int SingleClueLimit = 75;
 

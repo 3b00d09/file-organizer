@@ -35,7 +35,7 @@ public sealed partial class FolderMatcher
     private static readonly HashSet<string> NotAboutContents =
         [.. """
         new random download desktop laptop pc computer phone usb stick drive sort later todo to do in on at with from a copy import export output dump unsorted assorted asdf
-        camera roll upload received transferred transfer attachment inbox junk bit bob odd end untitled google onedrive dropbox icloud whatsapp telegram image picture photo saved
+        camera roll upload received transferred transfer attachment inbox junk heap pile mess messy clutter jumble crap bit bob odd end untitled google onedrive dropbox icloud whatsapp telegram image picture photo saved
         """.Split((char[])[' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
 
     // Other names people give to the built-in folders.
