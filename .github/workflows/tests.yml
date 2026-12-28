@@ -15,7 +15,7 @@ jobs:
   tests:
     name: ${{ matrix.group }}
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -52,8 +52,10 @@ jobs:
             first=$((GITHUB_RUN_NUMBER * 20 + 120))
             export MADE_UP_PCS=$first-$((first + 19)); echo "PCs $MADE_UP_PCS"
           fi
+          # The tests mostly write small files, which is much faster on this drive than on C:.
+          export TEMP="$RUNNER_TEMP" TMP="$RUNNER_TEMP"
           result=0
-          timeout 480 dotnet test tests/Tests --no-build --filter "$FILTER" --blame-hang-timeout 120s --blame-hang-dump-type none --logger "console;verbosity=normal" > test.log 2>&1 || result=$?
+          timeout 900 dotnet test tests/Tests --no-build --filter "$FILTER" --blame-hang-timeout 120s --blame-hang-dump-type none --logger "console;verbosity=normal" > test.log 2>&1 || result=$?
           grep -vE '^ +Passed ' test.log | grep -v '^\[xUnit' || true
           [ $result = 124 ] && echo "Out of time: not every test in this group has run."
           echo "Slowest:"; grep -E '^ +Passed .*\[[0-9 ms]+\]' test.log | sed -E 's/.*Tests\.([A-Za-z]+\.[^[]*)\[(.*)\]/\2  \1/' | grep -E '^[0-9]+ s|^[0-9]+ m |^[0-9]{3,} ms' | sort -k2,2r -k1,1nr | head -12 || true
