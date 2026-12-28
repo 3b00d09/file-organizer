@@ -81,7 +81,9 @@ public sealed class RandomSortInsideTests
             // A folder with the same name as the file was made for it. Otherwise only its type speaks for moving it.
             var target = Path.GetDirectoryName(to)!;
             if (Path.GetFileName(file).Contains(Path.GetFileName(target), StringComparison.OrdinalIgnoreCase)) continue;
-            if (OnlyType.Contains(type) && folder[tick.Length..].Split('\\', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault(n => !SaysNothing(n)) is { } telling)
+            // "Sort later / Pictures" only says what type its files have, so they may join the others in the main "Pictures".
+            if (OnlyType.Contains(type) && folder[tick.Length..].Split('\\', StringSplitOptions.RemoveEmptyEntries)
+                .FirstOrDefault(n => !SaysNothing(n) && !(n == "Pictures" && MadeUpPc.IsIn(target, "Pictures"))) is { } telling)
                 yield return $"moved for its type only, out of \"{telling}\": {move}";
             // Already in the right main folder, and in one of the user's own folders there.
             var names = folder.Split('\\');
@@ -186,10 +188,12 @@ public sealed class RandomSortInsideTroubleTests
         var before = new PcSnapshot(pc);
         // Half of the folders that files would leave or enter.
         var random = new Random(number);
-        var used = Preview(pc, history, before.Folders).Moves
+        var places = Preview(pc, history, before.Folders).Moves
             .SelectMany(m => new[] { Path.GetDirectoryName(Path.GetRelativePath(pc.Root, m.Path))!, Path.Combine([.. m.Folder]) })
-            .Where(f => before.Folders.Contains(f)).Distinct().Order(StringComparer.Ordinal).Where(_ => random.Next(2) == 0).ToList();
-        Assert.NotEmpty(used);
+            .Where(f => before.Folders.Contains(f)).Distinct().Order(StringComparer.Ordinal).ToList();
+        Assert.NotEmpty(places);
+        var used = places.Where(_ => random.Next(2) == 0).ToList();
+        if (used.Count == 0) used = [places[random.Next(places.Count)]]; // with few places, chance may pick none
         foreach (var folder in used) history.SetIgnored(Path.Combine(pc.Root, folder), true);
 
         var report = Preview(pc, history, before.Folders).Apply(history, new(history));
