@@ -39,7 +39,7 @@ jobs:
           run pictures 'FullyQualifiedName~.PictureTests' & c=$!
           # Each push checks 20 random PCs that no earlier push did.
           first=$((GITHUB_RUN_NUMBER * 20 + 120))
-          MADE_UP_PCS=$first-$((first + 19)) run more-pcs 'FullyQualifiedName~Nothing_is_lost|FullyQualifiedName~never_touched|FullyQualifiedName~at_any_depth' & d=$!
+          MADE_UP_PCS=$first-$((first + 19)) run more-pcs 'FullyQualifiedName~RandomSortInside|FullyQualifiedName~Nothing_is_lost|FullyQualifiedName~never_touched|FullyQualifiedName~at_any_depth' & d=$!
           for job in $a $b $c $d; do wait $job || failed=1; done
           for log in other window pictures more-pcs; do
             echo "== $log"; [ $log = more-pcs ] && echo "PCs $first to $((first + 19))"

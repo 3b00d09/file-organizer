@@ -12,11 +12,11 @@ internal static class ExistingFolders
     private const int SampleSize = 8;
     private const long MaxSampleBytes = 20 * 1024 * 1024;
 
-    public static FolderMatcher Match(string root, CourseCatalog courses, CancellationToken stop)
+    public static FolderMatcher Match(string root, CourseCatalog courses, IgnoredFolders ignored, CancellationToken stop)
     {
         var sorter = new Sorter(courses);
         var topics = new Dictionary<string, IReadOnlyList<string>>(StringComparer.OrdinalIgnoreCase);
-        return new(Scan(root), courses, folder =>
+        return new(Scan(root, ignored), courses, folder =>
         {
             var path = Path.Combine([root, .. folder]);
             if (!topics.TryGetValue(path, out var found)) topics[path] = found = Topics(path, sorter, stop);
@@ -25,7 +25,7 @@ internal static class ExistingFolders
     }
 
     /// <summary>Folders that may receive files, as names below the root.</summary>
-    internal static IReadOnlyList<IReadOnlyList<string>> Scan(string root)
+    internal static IReadOnlyList<IReadOnlyList<string>> Scan(string root, IgnoredFolders ignored)
     {
         var found = new List<IReadOnlyList<string>>();
         var next = new Queue<IReadOnlyList<string>>([[]]);
@@ -35,10 +35,11 @@ internal static class ExistingFolders
             foreach (var folder in Children(Path.Combine([root, .. parent])))
             {
                 if (FolderMatcher.IsPutAway(folder.Name) || holder.IsLinked(folder.Name)) continue;
+                IReadOnlyList<string> path = [.. parent, folder.Name];
+                if (ignored.Find(path) is not null) continue;
                 // An unsure folder is left out too, unless the only doubt is about files that are already in it.
                 var check = FolderCheck.Read(folder.FullName);
                 if (check.Care == Care.Protected || (check.Care == Care.Unsure && !check.OnlyItsFiles)) continue;
-                IReadOnlyList<string> path = [.. parent, folder.Name];
                 found.Add(path);
                 if (path.Count < MaxDepth) next.Enqueue(path);
             }
@@ -50,7 +51,7 @@ internal static class ExistingFolders
     {
         try
         {
-            return new DirectoryInfo(folder).GetDirectories();
+            return new DirectoryInfo(folder).GetDirectories().Where(d => FolderCheck.CanOpen(d.Name)).ToArray();
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

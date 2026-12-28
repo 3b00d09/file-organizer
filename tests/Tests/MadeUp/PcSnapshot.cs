@@ -18,6 +18,7 @@ internal sealed class PcSnapshot
     }
 
     public IReadOnlyCollection<string> Files => _files.Keys;
+    public IReadOnlyCollection<string> Folders => _folders;
     public int Depth => _files.Keys.Select(f => f.Count(c => c == Path.DirectorySeparatorChar)).DefaultIfEmpty().Max();
 
     /// <summary>Where the two differ, or nothing if they are exactly the same.</summary>
@@ -38,19 +39,20 @@ internal sealed class PcSnapshot
     /// <summary>Anything added to, taken from, or changed in a folder that needs at least this much care.</summary>
     public IEnumerable<string> Touched(PcSnapshot after, MadeUpPc pc, Care care) =>
         pc.Folders.Where(f => f.Kind.Care >= care).SelectMany(folder =>
-            Compare(Inside(_files, folder), Inside(after._files, folder)).Select(d => $"{folder.Kind}: {d}")).Distinct();
+            Compare(Inside(_files, folder.Path), Inside(after._files, folder.Path)).Select(d => $"{folder.Kind}: {d}")).Distinct();
 
-    public bool Changed(PcSnapshot after, MadeFolder folder) => Compare(Inside(_files, folder), Inside(after._files, folder)).Any();
+    public bool Changed(PcSnapshot after, string folder) => Compare(Inside(_files, folder), Inside(after._files, folder)).Any();
 
-    /// <summary>Things that only work side by side, but no longer are.</summary>
+    /// <summary>Things that only work side by side, but no longer are, or that lost a part.</summary>
     public IEnumerable<string> Separated(PcSnapshot after, MadeUpPc pc)
     {
         bool Exists(string path) => after._files.ContainsKey(path) || after._folders.Contains(path);
-        return pc.Together.Where(set => set.Any(Exists) && !set.All(Exists)).Select(set => $"split up: {string.Join(" and ", set)}");
+        return pc.Together.Where(set => set.Any(Exists) && !set.All(Exists)).Select(set => $"split up: {string.Join(" and ", set)}")
+            .Concat(pc.Together.SelectMany(set => set).SelectMany(part => Inside(_files, part).Keys).Where(f => !after._files.ContainsKey(f)).Select(f => $"taken from a set: {f}"));
     }
 
-    private static Dictionary<string, string> Inside(IDictionary<string, string> files, MadeFolder folder) =>
-        files.Where(f => MadeUpPc.IsIn(f.Key, folder.Path)).ToDictionary();
+    private static Dictionary<string, string> Inside(IDictionary<string, string> files, string folder) =>
+        files.Where(f => MadeUpPc.IsIn(f.Key, folder)).ToDictionary();
 
     private static IEnumerable<string> Compare(IDictionary<string, string> old, IDictionary<string, string> now) =>
         old.Keys.Where(k => !now.ContainsKey(k)).Select(k => $"gone: {k}")

@@ -25,10 +25,11 @@ public static class Explain
     }
 
     /// <summary>Why a file was left alone.</summary>
-    public static string WhyNot(PlanItem item) => item.Outcome switch
+    public static string WhyNot(PlanItem item) => item.StaysBecause ?? item.Outcome switch
     {
         Outcome.Settled => Why(item.Suggestion),
         Outcome.Private => $"May contain {(item.Suggestion.Sensitive == "private key" ? "a private key" : item.Suggestion.Sensitive)}, so it stays put",
+        Outcome.Ignored => $"It fits \"{item.IgnoredFolder}\", which you chose to ignore",
         Outcome.Linked => $"Works together with \"{item.WorksWith}\", so it stays put",
         Outcome.Unreadable => $"Couldn't tell: {item.Suggestion.File.Problem}",
         _ when item.Score > 0 => $"Maybe {string.Join(" / ", item.Suggestion.Path)}, but not sure enough",

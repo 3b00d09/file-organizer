@@ -8,7 +8,8 @@ Console.OutputEncoding = Encoding.UTF8;
 
 const string usage = """
     preview  <folder> [--mode conservative|balanced|aggressive] [--csv <new file>]   Show the plan. Nothing moves.
-    organize <folder> [--mode conservative|balanced|aggressive]                      Move the loose files into folders.
+    organize <folder> [--mode conservative|balanced|aggressive]                      Move the files into folders.
+                      [--inside <subfolder>]  For both: also sort the files inside this folder. Can be repeated.
     undo     [run number]                                                            Put them back. Uses the latest run by default.
     history                                                                          List past runs.
     """;
@@ -31,8 +32,8 @@ catch (UserError e)
 
 static int Preview(string[] args)
 {
-    var (folder, mode, csv) = Read(args, allowCsv: true);
-    var plan = Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate());
+    var (folder, mode, csv, inside) = Read(args, allowCsv: true);
+    var plan = Plan.Create(folder, mode, AppData.KnownCourses(), WindowsPictureReader.TryCreate(), ignored: AppData.IgnoredFolders(), inside: inside, placed: AppData.Placed());
     PlanPrinter.Print(plan);
     Console.WriteLine("Nothing was moved.");
     if (csv is not null) PlanPrinter.SaveCsv(plan, csv);
@@ -41,7 +42,7 @@ static int Preview(string[] args)
 
 static int Organize(string[] args)
 {
-    var (folder, mode, _) = Read(args, allowCsv: false);
+    var (folder, mode, _, inside) = Read(args, allowCsv: false);
     AppData.CheckSafeToOrganize(folder);
     if (AppData.IsSyncedByOneDrive(folder))
         Console.WriteLine("Note: OneDrive syncs this folder, so moves will also show up on your other devices.");
@@ -51,11 +52,12 @@ static int Organize(string[] args)
     using var stop = new CancellationTokenSource();
     Console.CancelKeyPress += (_, e) => { e.Cancel = true; stop.Cancel(); };
 
-    var plan = Plan.Create(folder, mode, history.Courses(), WindowsPictureReader.TryCreate());
+    var plan = Plan.Create(folder, mode, history.Courses(), WindowsPictureReader.TryCreate(), ignored: history.IgnoredFolders(), inside: inside, placed: history.Placed());
     PlanPrinter.Print(plan);
     var report = plan.Apply(history, organizer, stop.Token);
-    Console.WriteLine($"Moved {report.Changed} files.{(stop.IsCancellationRequested ? " Stopped early." : "")}");
+    Console.WriteLine($"Moved {report.Changed} files.{(stop.IsCancellationRequested ? " Stopped early, with {report.Stopped} not moved yet." : "")}");
     PrintProblems("Not moved", report.Problems);
+    if (report.Removed.Count > 0) Console.WriteLine($"Removed {report.Removed.Count} folders that are empty now. Undo brings them back.");
     if (report.Changed > 0)
         Console.WriteLine($"This is run {report.RunId}. To put everything back, paste this into PowerShell:\n\n  & \"{Path.Combine(AppContext.BaseDirectory, "FileOrganizer.Cli.exe")}\" undo {report.RunId}\n");
     return 0;
@@ -93,10 +95,11 @@ static History Open(out Organizer organizer)
     return history;
 }
 
-static (string Folder, Mode Mode, string? Csv) Read(string[] args, bool allowCsv)
+static (string Folder, Mode Mode, string? Csv, IReadOnlyList<string> Inside) Read(string[] args, bool allowCsv)
 {
     string? folder = null, csv = null;
     var mode = Mode.Balanced;
+    var inside = new List<string>();
     for (var i = 0; i < args.Length; i++)
     {
         if (args[i] == "--mode" && i + 1 < args.Length)
@@ -108,6 +111,7 @@ static (string Folder, Mode Mode, string? Csv) Read(string[] args, bool allowCsv
             };
         }
         else if (allowCsv && args[i] == "--csv" && i + 1 < args.Length) csv = Path.GetFullPath(args[++i]);
+        else if (args[i] == "--inside" && i + 1 < args.Length) inside.Add(args[++i]);
         else if (folder is null && !args[i].StartsWith("--")) folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(args[i]));
         else throw new UserError($"Didn't understand \"{args[i]}\".");
     }
@@ -116,7 +120,9 @@ static (string Folder, Mode Mode, string? Csv) Read(string[] args, bool allowCsv
     if (csv is not null && File.Exists(csv)) throw new UserError($"That report already exists, so it was left alone: {csv}");
     if (csv is not null && string.Equals(Path.GetDirectoryName(csv), folder, StringComparison.OrdinalIgnoreCase))
         throw new UserError("Save the report outside the folder being checked.");
-    return (folder, mode, csv);
+    inside = inside.Select(f => Path.GetFullPath(f, folder)).ToList();
+    if (inside.FirstOrDefault(f => !Directory.Exists(f)) is { } missing) throw new UserError($"Folder not found: {missing}");
+    return (folder, mode, csv, inside);
 }
 
 static void PrintProblems(string title, IReadOnlyList<Problem> problems)

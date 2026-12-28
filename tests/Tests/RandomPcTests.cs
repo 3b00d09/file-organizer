@@ -22,9 +22,9 @@ public sealed class RandomPcTests
 
     public static TheoryData<string> Kinds => [.. FolderKind.All.Select(k => k.Name)];
 
-    private static Mode ModeFor(int number) => (Mode)(number / 2 % 3);
+    internal static Mode ModeFor(int number) => (Mode)(number / 2 % 3);
 
-    private static void None(int number, IEnumerable<string> problems)
+    internal static void None(int number, IEnumerable<string> problems)
     {
         var found = problems.Take(8).ToList();
         Assert.True(found.Count == 0, $"Made-up PC {number}, {ModeFor(number)}:\n{string.Join('\n', found)}");
@@ -74,8 +74,33 @@ public sealed class RandomPcTests
         None(number, before.Touched(after, pc, Care.Protected).Concat(before.Separated(after, pc)));
 
         // Unsure folders may receive files, but only if the plan says so, since that is what the user gets to see.
-        None(number, pc.Folders.Where(f => f.Kind.Care == Care.Unsure && before.Changed(after, f) && !plan.UnsureFolders.Keys.Any(u => MadeUpPc.IsIn(u, f.Path)))
+        None(number, pc.Folders.Where(f => f.Kind.Care == Care.Unsure && before.Changed(after, f.Path) && !plan.UnsureFolders.Keys.Any(u => MadeUpPc.IsIn(u, f.Path)))
             .Select(f => $"touched without telling the user: {f.Path} ({f.Kind})"));
+    }
+
+    [Theory]
+    [MemberData(nameof(Numbers))]
+    public void Ignored_folders_are_never_touched(int number)
+    {
+        using var pc = new MadeUpPc(number);
+        using var history = new History(pc.DataFolder);
+        // Ignore the folders that would have received files, where that's most likely to go wrong, and a few others.
+        string Existing(string folder) => Directory.Exists(folder) ? folder : Existing(Path.GetDirectoryName(folder)!);
+        Directory.CreateDirectory(Path.Combine(pc.Root, "Finance"));
+        var random = new Random(number);
+        var used = Plan.Create(pc.Root, ModeFor(number), []).Moves.Select(m => Existing(Path.Combine([pc.Root, .. m.Folder])));
+        var others = pc.Folders.Select(f => Path.Combine(pc.Root, f.Path)).OrderBy(_ => random.Next()).Take(3);
+        var ignored = used.Concat(others).Where(f => f != pc.Root).Distinct().ToList();
+
+        var before = new PcSnapshot(pc);
+        var plan = Plan.Create(pc.Root, ModeFor(number), [], ignored: ignored);
+        var report = plan.Apply(history, new(history));
+        var after = new PcSnapshot(pc);
+        None(number, before.LostOrChanged(after));
+        None(number, ignored.Select(f => Path.GetRelativePath(pc.Root, f)).Where(f => before.Changed(after, f)).Select(f => $"ignored, but touched: {f}"));
+
+        if (report.RunId > 0) new Organizer(history).Undo(report.RunId);
+        None(number, before.Differences(new(pc)));
     }
 
     [Theory]
@@ -85,9 +110,11 @@ public sealed class RandomPcTests
         using var pc = new MadeUpPc(number);
         None(number, pc.Folders.SelectMany(made => WithFiles(Path.Combine(pc.Root, made.Path))
             .Select(folder => (Folder: Path.GetRelativePath(pc.Root, folder), made.Kind, Check: FolderCheck.Within(pc.Root, folder)))
-            .Where(f => f.Check.Care != f.Kind.Care)
+            .Where(f => f.Check.Care != f.Kind.Care && !(f.Kind.Care == Care.Ordinary && f.Check.Reason == NextDoor && pc.IsBesideProject(f.Folder)))
             .Select(f => $"{f.Kind} should be {f.Kind.Care}, not {f.Check.Care} ({f.Check.Reason}): {f.Folder}")));
     }
+
+    internal const string NextDoor = "a project next to it might use its files";
 
     private static IEnumerable<string> WithFiles(string folder) => Directory.EnumerateDirectories(folder, "*", SearchOption.AllDirectories)
         .Prepend(folder).Where(f => Directory.EnumerateFiles(f).Any());

@@ -15,7 +15,7 @@ public static partial class FileReader
     /// <summary>Files the app must leave alone completely, such as shortcuts and unfinished downloads.</summary>
     public static bool ShouldSkip(FileInfo file) =>
         (file.Attributes & (FileAttributes.Hidden | FileAttributes.System | FileAttributes.ReparsePoint | FileAttributes.Offline)) != 0
-        || ((int)file.Attributes & 0x400000) != 0 // online-only: reading it would start a download
+        || ((int)file.Attributes & 0x440000) != 0 // online-only: reading it would start a download
         || file.Extension.ToLowerInvariant() is ".lnk" or ".url" or ".crdownload" or ".part" or ".partial" or ".tmp" or ".download";
 
     /// <param name="path">The file to read.</param>
@@ -71,7 +71,7 @@ public static partial class FileReader
             return new(name, FileKind.Document, text)
             {
                 FromPicture = scanned,
-                Problem = problem ?? (IsTooShort(text) ? "no readable text, possibly a scan" : null),
+                Problem = problem ?? (!IsTooShort(text) ? null : string.IsNullOrWhiteSpace(text) ? "no readable text, possibly a scan" : "too little text to tell"),
             };
         }
 

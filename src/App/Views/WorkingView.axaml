@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FileOrganizer.App.ViewModels"
+             x:Class="FileOrganizer.App.Views.WorkingView"
+             x:DataType="vm:WorkingViewModel">
+  <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto" VerticalAlignment="Center" Margin="28" MaxWidth="420">
+    <TextBlock Classes="title" Text="{Binding Title}" AutomationProperties.LiveSetting="Polite" />
+    <ProgressBar Grid.Row="1" Value="{Binding Done}" Maximum="{Binding Total}" IsIndeterminate="{Binding IsUnmeasured}" Height="8" CornerRadius="4" Margin="0,16,0,8"
+                 Foreground="{DynamicResource Main}" Background="{DynamicResource Line}" AutomationProperties.Name="{Binding Title}" />
+    <!-- Always as high as one line, so that nothing moves when the numbers come and go. -->
+    <Grid Grid.Row="2" ColumnDefinitions="*,Auto" MinHeight="20">
+      <TextBlock Text="{Binding Count}" />
+      <TextBlock Grid.Column="1" Text="{Binding TimeLeft}" />
+    </Grid>
+    <TextBlock Grid.Row="3" Classes="muted" Text="{Binding Detail}" TextWrapping="Wrap" Margin="0,4,0,20" />
+    <Button Grid.Row="4" Content="Stop" Command="{Binding StopCommand}" IsEnabled="{Binding !IsStopping}" />
+  </Grid>
+</UserControl>

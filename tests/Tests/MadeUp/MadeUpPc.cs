@@ -67,6 +67,23 @@ internal sealed class MadeUpPc : IDisposable
     public Care CareOf(string relative) => _folders
         .Where(f => IsIn(relative, f.Path)).Select(f => f.Kind.Care).DefaultIfEmpty(Care.Ordinary).Max();
 
+    /// <summary>
+    /// True for a folder with a project or a photo catalog right next to it, or next to a folder it is in, which could use
+    /// the songs, pictures, or videos in it. Nobody can tell from outside, so doubt is fine there, but not needed.
+    /// </summary>
+    public bool IsBesideProject(string relative)
+    {
+        for (var folder = relative; !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder))
+            if (IsRightBesideProject(folder)) return true;
+        return false;
+    }
+
+    private bool IsRightBesideProject(string relative) => Path.GetDirectoryName(Path.Combine(Root, relative)) is { } above
+        && Directory.EnumerateDirectories(above).Append(above).Where(d => !d.Equals(Path.Combine(Root, relative), StringComparison.OrdinalIgnoreCase) && !new DirectoryInfo(d).Attributes.HasFlag(FileAttributes.ReparsePoint))
+            .Any(d => Directory.EnumerateFiles(d).Any(f => ProjectTypes.Contains(Path.GetExtension(f))));
+
+    private static readonly HashSet<string> ProjectTypes = [".prproj", ".drp", ".veg", ".flp", ".als", ".rpp", ".blend", ".lrcat", ".aup"];
+
     public static bool IsIn(string path, string folder) =>
         path.Equals(folder, StringComparison.OrdinalIgnoreCase) || path.StartsWith(folder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
 

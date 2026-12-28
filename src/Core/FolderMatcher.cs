@@ -31,6 +31,13 @@ public sealed partial class FolderMatcher
         exam lecture slide coursework assignment part version scan list plan sort later todo to do in on at with a
         """.Split((char[])[' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
 
+    // Names of places and of heaps, rather than of what is in them.
+    private static readonly HashSet<string> NotAboutContents =
+        [.. """
+        new random download desktop laptop pc computer phone usb stick drive sort later todo to do in on at with from a copy import export output dump unsorted assorted asdf
+        camera roll upload received transferred transfer attachment inbox junk bit bob odd end untitled google onedrive dropbox icloud whatsapp telegram image picture photo saved
+        """.Split((char[])[' ', '\n', '\r'], StringSplitOptions.RemoveEmptyEntries)];
+
     // Other names people give to the built-in folders.
     private static readonly Dictionary<string, string[]> OtherNames = new()
     {
@@ -100,6 +107,42 @@ public sealed partial class FolderMatcher
     /// <summary>True for folders such as "Old photos" or "New folder (2)", which shouldn't receive files.</summary>
     public static bool IsPutAway(string name) =>
         NewFolder().IsMatch(name) || Split(name).Any(w => PutAway.Contains(Singular(w)));
+
+    /// <summary>True for names such as "Stuff", "New folder (2)", or "2019", which don't tell what is in the folder.</summary>
+    public static bool SaysNothing(string name)
+    {
+        var words = Split(name).Select(Singular).Where(w => !IsFiller(w) && !PutAway.Contains(w)).ToList();
+        return NewFolder().IsMatch(name) || !words.Any(w => w.Length >= 2 && !NotAboutContents.Contains(w) && !w.All(char.IsDigit));
+    }
+
+    /// <summary>
+    /// The last folder in a path with a name that someone chose on purpose, or null. A year counts too if the folder
+    /// it is in has such a name, as in "Tax / 2022".
+    /// </summary>
+    /// <param name="path">Names of folders.</param>
+    /// <param name="skip">How many of the first names don't count.</param>
+    public static string? Telling(IReadOnlyList<string> path, int skip = 0)
+    {
+        for (var i = path.Count - 1; i >= skip; i--)
+            if (!SaysNothing(path[i]) || (i > 0 && Year().IsMatch(path[i]) && !SaysNothing(path[i - 1]))) return path[i];
+        return null;
+    }
+
+    /// <summary>True if at least half of the words in a folder's name are in the name or the text of a file.</summary>
+    public static bool IsAbout(FileFacts file, string folder)
+    {
+        var words = Split(folder).Where(w => w.Length >= 3 && !IsFiller(Singular(w)) && !w.All(char.IsDigit)).ToList();
+        if (words.Count == 0) return false;
+        var text = " " + TextMatcher.NormalizeName(file.Name) + TextMatcher.Normalize(file.Text);
+        return words.Count(w => TextMatcher.Count(text, w) > 0) * 2 >= words.Count;
+    }
+
+    // "2022", "2021-22", and "2021/2022" with any sign in between
+    [GeneratedRegex(@"^(?:19|20)\d\d(?:\s*[-–_ ]\s*(?:\d\d|\d{4}))?$")]
+    private static partial Regex Year();
+
+    /// <summary>True if a folder has the name of a built-in one, or another name for it, such as "Bills" for Invoices.</summary>
+    public bool IsNameFor(string folder, string builtIn) => IsNamed(new([folder], "", ""), builtIn) || Names(builtIn).Contains(Words(folder));
 
     /// <summary>
     /// Replaces as much of a suggested path as possible with folders that already exist. The result is empty

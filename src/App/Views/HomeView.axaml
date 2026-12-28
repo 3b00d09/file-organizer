@@ -1,0 +1,249 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:FileOrganizer.App.ViewModels"
+             x:Class="FileOrganizer.App.Views.HomeView"
+             x:DataType="vm:HomeViewModel"
+             Background="Transparent" DragDrop.AllowDrop="True">
+  <UserControl.Resources>
+    <!-- The label of a button or choice, with its Tag as a short explanation below it. -->
+    <DataTemplate x:Key="Explained" DataType="x:String">
+      <StackPanel Spacing="1">
+        <TextBlock Text="{Binding}" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding $parent[ContentControl].Tag}" FontSize="12" FontWeight="Normal" Opacity="0.85" TextWrapping="Wrap" />
+      </StackPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.explained">
+      <Setter Property="ContentTemplate" Value="{StaticResource Explained}" />
+      <Setter Property="AutomationProperties.HelpText" Value="{Binding $self.Tag}" />
+      <Setter Property="Padding" Value="16,7" />
+    </Style>
+    <Style Selector="Button.place">
+      <Setter Property="Padding" Value="10,5" />
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="Margin" Value="0,0,6,0" />
+    </Style>
+    <Style Selector="Button.quiet.small">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="RadioButton.choice">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="AutomationProperties.HelpText" Value="{Binding $self.Tag}" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Border Name="Box" Background="{DynamicResource Card}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="8" Padding="12,10">
+            <Grid ColumnDefinitions="*,Auto">
+              <ContentPresenter Name="Label" Grid.ColumnSpan="2" Content="{TemplateBinding Content}" ContentTemplate="{StaticResource Explained}" Foreground="{DynamicResource Ink}" />
+              <Ellipse Name="Ring" Grid.Column="1" Width="14" Height="14" Margin="0,2,0,0" VerticalAlignment="Top" Stroke="{DynamicResource Muted}" StrokeThickness="1" />
+            </Grid>
+          </Border>
+        </ControlTemplate>
+      </Setter>
+    </Style>
+    <!-- A thick ring, so that the choice doesn't show by colour alone. -->
+    <Style Selector="RadioButton.choice:checked /template/ Ellipse#Ring">
+      <Setter Property="Stroke" Value="{DynamicResource PickInk}" />
+      <Setter Property="StrokeThickness" Value="4.5" />
+    </Style>
+    <Style Selector="TextBlock.heading">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.term">
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,8,0,0" />
+    </Style>
+  </UserControl.Styles>
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="vm:QuickPlace">
+      <Button Classes="place" Content="{Binding Name}" Command="{Binding Choose}" Click="PlaceClicked" AutomationProperties.Name="{Binding Name, StringFormat='Choose {0}'}" ToolTip.Tip="{Binding Path}" />
+    </DataTemplate>
+    <DataTemplate DataType="vm:FolderRow">
+      <Grid ColumnDefinitions="Auto,*,84,108" RowDefinitions="Auto,Auto" MinHeight="40">
+        <Border Width="{Binding Indent}" />
+        <Button Grid.Column="1" Classes="quiet" Command="{Binding ToggleCommand}" IsHitTestVisible="{Binding CanOpen}" Focusable="{Binding CanOpen}"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" Padding="6,6" MinHeight="36" VerticalAlignment="Center"
+                AutomationProperties.Name="{Binding Name}" AutomationProperties.HelpText="{Binding Reason}" ToolTip.Tip="{Binding Path}" ToolTip.ShowDelay="1000">
+          <Grid ColumnDefinitions="16,Auto,*" ColumnSpacing="8">
+            <Panel VerticalAlignment="Center" IsVisible="{Binding CanOpen}">
+              <PathIcon Data="{StaticResource ClosedIcon}" Width="10" Height="10" Foreground="{DynamicResource Muted}" IsVisible="{Binding !IsOpen}" />
+              <PathIcon Data="{StaticResource OpenIcon}" Width="10" Height="10" Foreground="{DynamicResource Muted}" IsVisible="{Binding IsOpen}" />
+            </Panel>
+            <PathIcon Grid.Column="1" Data="{StaticResource FolderIcon}" Width="16" Height="16" Foreground="{DynamicResource Main}" Opacity="{Binding NameOpacity}" />
+            <TextBlock Grid.Column="2" Text="{Binding Name}" Opacity="{Binding NameOpacity}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+          </Grid>
+        </Button>
+        <CheckBox Grid.Column="2" MinWidth="0" Width="68" Padding="0" VerticalAlignment="Center" Margin="8,0,0,0" HorizontalAlignment="Left" IsChecked="{Binding Tick, Mode=OneWay}" Command="{Binding ToggleTickedCommand}"
+                  IsVisible="{Binding CanTick}" IsEnabled="{Binding !IsCoveredAbove}" AutomationProperties.Name="{Binding TickLabel}" ToolTip.Tip="{Binding TickHint}" ToolTip.ShowOnDisabled="True" />
+        <DockPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" Margin="54,0,8,8" IsVisible="{Binding Reason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+          <Border DockPanel.Dock="Left" Background="{DynamicResource Check}" CornerRadius="4" Padding="8,1" Margin="0,0,8,0" IsVisible="{Binding IsUnsure}" VerticalAlignment="Top"
+                  ToolTip.Tip="An app might need these files. Tick it only if you know it's safe.">
+            <TextBlock Text="Not sure" FontSize="12" Foreground="{DynamicResource CheckInk}" />
+          </Border>
+          <TextBlock Classes="muted" FontSize="12" Text="{Binding Reason}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+        <Panel Grid.Column="3" VerticalAlignment="Center">
+          <Button Classes="quiet small" Content="{Binding IgnoreText}" MinHeight="36" VerticalContentAlignment="Center" Command="{Binding ToggleIgnoredCommand}" IsVisible="{Binding CanIgnore}" AutomationProperties.Name="{Binding IgnoreLabel}" />
+          <TextBlock Classes="muted" Text="{Binding FixedText}" IsVisible="{Binding !CanIgnore}" Margin="10,6" />
+        </Panel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <Panel>
+    <DockPanel IsVisible="{Binding CanStart}">
+      <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,12">
+        <StackPanel Spacing="8" MaxWidth="640">
+          <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+          <TextBlock Text="{Binding Folders.Error}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" IsVisible="{Binding Folders.Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+          <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding !Folders.HasTicks}">
+            <Button Classes="main explained" Content="Organize" Tag="Moves loose files now, with undo" Command="{Binding OrganizeCommand}" />
+            <Button Classes="explained" Content="Preview first" Tag="Shows the plan, nothing moves" Command="{Binding PreviewCommand}" />
+          </StackPanel>
+          <Panel IsVisible="{Binding Folders.HasTicks}">
+            <StackPanel Spacing="8" IsVisible="{Binding !IsAsking}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                <Button Name="PreviewButton" Classes="main explained" Content="Preview" Tag="Shows the plan, nothing moves" Command="{Binding PreviewCommand}" />
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                  <TextBlock Text="{Binding Folders.TickedText}" FontSize="13" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                  <TextBlock Classes="muted" FontSize="12" Text="Files in folders only move after the preview." TextWrapping="Wrap" IsVisible="{Binding !IsWaiting}" />
+                  <TextBlock Classes="muted" FontSize="12" Text="Counting the files first..." IsVisible="{Binding IsWaiting}" />
+                </StackPanel>
+              </Grid>
+              <TextBlock Classes="muted" Text="{Binding TickNote}" TextWrapping="Wrap" IsVisible="{Binding TickNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <StackPanel Spacing="12" IsVisible="{Binding IsAsking}" PropertyChanged="QuestionChanged">
+              <StackPanel Spacing="4">
+                <TextBlock Text="{Binding Question}" FontSize="15" FontWeight="SemiBold" AutomationProperties.LiveSetting="Assertive" />
+                <TextBlock Text="That can take a while. You can stop at any time, and nothing moves until you've seen the preview." TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button Name="CancelButton" Content="Cancel" Command="{Binding CancelCommand}" Click="CancelClicked" />
+                <Button Content="Continue" Command="{Binding ContinueCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Panel>
+        </StackPanel>
+      </Border>
+      <Panel>
+        <ScrollViewer Name="Scroller" ScrollChanged="Scrolled">
+          <StackPanel Margin="28,20" Spacing="20" MaxWidth="640">
+            <Border Classes="card" Padding="16,14">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+                  <PathIcon Data="{StaticResource FolderIcon}" Width="24" Height="24" Foreground="{DynamicResource Main}" />
+                  <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                    <TextBlock Text="{Binding FolderName}" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
+                    <TextBlock Classes="muted" Text="{Binding FileCount}" ToolTip.Tip="Files directly in this folder, not in a folder inside it." />
+                    <TextBlock Classes="muted" Text="{Binding LooseHint}" TextWrapping="Wrap" IsVisible="{Binding LooseHint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                  </StackPanel>
+                  <Button Name="ChangeButton" Grid.Column="2" Content="Change folder" Command="{Binding ChangeFolderCommand}" VerticalAlignment="Center" />
+                </Grid>
+                <TextBlock Classes="muted" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Classes="muted" Text="{Binding Folders.Note}" TextWrapping="Wrap" IsVisible="{Binding Folders.Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <WrapPanel>
+                  <ItemsControl ItemsSource="{Binding Places}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                  <TextBlock Classes="muted" Text="or drop a folder here" VerticalAlignment="Center" Margin="4,0,0,0" IsVisible="{Binding HasPlaces}" />
+                  <TextBlock Classes="muted" Text="You can also drop a folder here." VerticalAlignment="Center" IsVisible="{Binding !HasPlaces}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding ChoiceError}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" IsVisible="{Binding ChoiceError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+              </StackPanel>
+            </Border>
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="How careful should it be?" />
+              <UniformGrid Rows="1" ColumnSpacing="8">
+                <RadioButton Classes="choice" GroupName="Mode" Content="Conservative" Tag="Moves only what it's very sure about" IsChecked="{Binding IsConservative}" />
+                <RadioButton Classes="choice" GroupName="Mode" Content="Balanced" Tag="Uses a broader folder when it's unsure" IsChecked="{Binding IsBalanced}" />
+                <RadioButton Classes="choice" GroupName="Mode" Content="Aggressive" Tag="Moves almost everything, by best guess" IsChecked="{Binding IsAggressive}" />
+              </UniformGrid>
+              <TextBlock Classes="muted" FontSize="12" Text="{Binding PictureNote}" TextWrapping="Wrap" IsVisible="{Binding PictureNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+            <StackPanel Spacing="8" IsVisible="{Binding Folders.HasRows}">
+              <StackPanel>
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Classes="heading" Text="Folders inside it" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="quiet small" Content="What do these mean?" Padding="10,4">
+                    <Button.Flyout>
+                      <Flyout Placement="BottomEdgeAlignedRight">
+                        <StackPanel Width="300" Margin="4,0,4,8">
+                          <TextBlock Classes="term" Text="Sort inside" />
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Moves the files in a folder out to main folders, such as Finance or Photos. Best for messy folders, not ones you arranged yourself." />
+                          <TextBlock Classes="term" Text="Not sure" />
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="An app might need these files. Tick the folder only if you know it's safe." />
+                          <TextBlock Classes="term" Text="Ignore" />
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Leaves a folder alone, with everything inside it." />
+                          <TextBlock Classes="term" Text="Protected" />
+                          <TextBlock Classes="muted" TextWrapping="Wrap" Text="Games, apps and projects are always left alone." />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="Loose files can go into these. Tick a messy one to sort its files too." />
+              </StackPanel>
+              <Border Classes="card" Padding="6,0,6,6">
+                <StackPanel>
+                  <Grid Name="Headings" ColumnDefinitions="*,84,108" Height="34">
+                    <TextBlock Classes="muted" Text="Folder" Margin="30,0,0,0" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="muted" Text="Sort inside" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  </Grid>
+                  <Border Height="1" Margin="-6,0,-6,4" Background="{DynamicResource Line}" />
+                  <!-- It scrolls with the page, and only the rows in view are made. -->
+                  <ItemsControl Name="FolderList" ItemsSource="{Binding Folders.Rows}">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate><VirtualizingStackPanel CacheLength="0.5" /></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </StackPanel>
+            <StackPanel Spacing="8" IsVisible="{Binding Folders.IsEmpty}">
+              <TextBlock Classes="heading" Text="No folders inside it yet" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="New ones, such as Finance or Photos, are made when your files need them." />
+            </StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Nothing leaves this PC." />
+          </StackPanel>
+        </ScrollViewer>
+        <!-- The headings again, while the real ones are scrolled out of view. -->
+        <Border Name="PinnedHeadings" IsVisible="False" VerticalAlignment="Top" Background="{DynamicResource Page}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="28,0" AutomationProperties.AccessibilityView="Raw">
+          <Panel MaxWidth="640">
+            <Grid ColumnDefinitions="*,84,108" Height="34" Margin="7,0">
+              <TextBlock Classes="muted" Text="Folder" Margin="30,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="muted" Text="Sort inside" Margin="8,0,0,0" VerticalAlignment="Center" />
+            </Grid>
+          </Panel>
+        </Border>
+      </Panel>
+    </DockPanel>
+    <!-- Instead of all that, if there is nothing to start. -->
+    <ScrollViewer IsVisible="{Binding !CanStart}">
+      <StackPanel Margin="28,24" MaxWidth="440" Spacing="16" VerticalAlignment="Center">
+        <PathIcon Data="{StaticResource FolderIcon}" Width="48" Height="48" Foreground="{DynamicResource Edge}" />
+        <StackPanel Spacing="6">
+          <TextBlock Classes="title" Text="{Binding StopTitle}" TextAlignment="Center" />
+          <TextBlock Text="{Binding FolderName}" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Folder}" />
+          <TextBlock Text="{Binding StopText}" TextWrapping="Wrap" TextAlignment="Center" AutomationProperties.LiveSetting="Assertive" />
+          <TextBlock Text="{Binding ChoiceError}" Foreground="{DynamicResource Bad}" TextWrapping="Wrap" TextAlignment="Center" IsVisible="{Binding ChoiceError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" AutomationProperties.LiveSetting="Assertive" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+          <Button Name="OtherButton" Classes="main" Content="Change folder" Command="{Binding ChangeFolderCommand}" />
+          <Button Content="Check again" Command="{Binding CheckAgainCommand}" VerticalAlignment="Stretch" VerticalContentAlignment="Center" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding Places}" HorizontalAlignment="Center">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+        <TextBlock Classes="muted" Text="You can also drop a folder here." TextAlignment="Center" />
+      </StackPanel>
+    </ScrollViewer>
+    <Border Name="DropHint" IsVisible="False" IsHitTestVisible="False" Background="{DynamicResource Pick}" BorderBrush="{DynamicResource PickInk}" BorderThickness="2" CornerRadius="8" Margin="12">
+      <StackPanel Spacing="12" VerticalAlignment="Center">
+        <PathIcon Data="{StaticResource FolderIcon}" Width="40" Height="40" Foreground="{DynamicResource PickInk}" />
+        <TextBlock Text="Drop a folder to choose it" FontSize="17" FontWeight="SemiBold" Foreground="{DynamicResource PickInk}" TextAlignment="Center" />
+        <TextBlock Text="Nothing moves yet." Foreground="{DynamicResource PickInk}" TextAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Panel>
+</UserControl>

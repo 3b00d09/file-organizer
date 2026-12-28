@@ -358,7 +358,7 @@ internal sealed record FolderKind(string Name, Care Care, string[]? Titles, Acti
         })),
         Maybe("Pages and pictures", ["Web stuff", "Newsletter"], f =>
         {
-            f.Text($"{f.Name()}.html", "<p>Ingredients: 2 tbsp flour. Preheat the oven. Recipe by Robin Example.</p>");
+            f.Text($"{f.Name()}.html", "<script src=\"https://example.com/slides.js\"></script><p>Ingredients: 2 tbsp flour. Preheat the oven. Recipe by Robin Example.</p>");
             f.Several(2, 4, i => f.Binary($"{f.Word()}{i}.png"));
         }),
         Maybe("One DLL among documents", ["Downloads old", "Desktop stuff"], f =>
