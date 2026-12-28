@@ -2,7 +2,7 @@
 
 A desktop app that sorts a messy folder by what its files contain, not just their names or types. Pick a folder, choose how cautious to be, and click **Organize**. Everything runs on your own machine, and any move can be undone.
 
-**Status:** early. The app can sort the loose files in a folder and undo it. The name is a placeholder.
+**Status:** early. The app can sort the loose files in a folder, and the files inside folders you tick, and undo it. The name is a placeholder.
 
 ## Download
 
@@ -23,7 +23,7 @@ Windows comes first, with Mac planned for later.
 
 ## Try it
 
-Needs the .NET 10 SDK. It only sorts loose files, and never touches what is already inside folders. Files can go into fitting folders you already have.
+Needs the .NET 10 SDK. It sorts loose files, and only touches what is already inside a folder if you ask it to. Files can go into fitting folders you already have.
 
 To sort pictures by what they show, download the picture model once (90 MB). The app works without it, but then only uses their text and type.
 
@@ -56,6 +56,7 @@ dotnet run --project src/Cli -- undo
 ```
 
 - `--mode conservative`, `balanced` (default), or `aggressive` works with `preview` and `organize`.
+- `--inside "Old stuff"` also sorts the files inside that folder. Use it more than once for more folders. Folders that end up empty are removed, and undo brings them back.
 - `--csv local-data/report.csv` saves a preview as a new sheet. Keep reports in `local-data/`, which Git ignores.
 - `history` lists past runs, and `undo 3` reverses run 3.
 - The undo history is in `.file-organizer` in your user folder. Deleting it removes the ability to undo.
