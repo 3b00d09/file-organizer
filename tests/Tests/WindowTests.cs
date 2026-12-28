@@ -155,7 +155,7 @@ public sealed class WindowTests : IDisposable, IFolderAccess
         await Until(() => main.Page is ResultsViewModel { CanUndo: true }, "the results");
         var groups = ((ResultsViewModel)main.Page).Groups;
         Assert.True(groups[0] is { Name: "Finance", NeedsCheck: true });
-        Assert.Contains("app or a game", groups[0].Warning);
+        Assert.Equal("\"Finance\" might be better left alone: it has files that belong to an app or a game.", groups[0].Warning);
         Assert.DoesNotContain(groups.Skip(1), g => g.NeedsCheck);
         Assert.Contains(Shown<TextBlock>(), t => t.Text == "Please check");
         Shown<Expander>().First().IsExpanded = true;

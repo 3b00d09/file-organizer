@@ -51,7 +51,11 @@ public sealed class RandomPcTests
         None(number, before.Files.Where(f => f.Contains(Path.DirectorySeparatorChar)).Except(after.Files).Select(f => $"taken out of a folder: {f}"));
 
         var again = Plan.Create(pc.Root, ModeFor(number), history.Courses());
-        None(number, again.Moves.Select(m => $"moved by a second run: {Path.GetFileName(m.Path)}"));
+        // The only files it may still want to move are ones that were refused because the name is taken.
+        var taken = report.Problems.Where(p => p.Reason == "a file with that name is already there").Select(p => p.Path).ToHashSet();
+        None(number, again.Moves.Where(m => !taken.Contains(m.Path)).Select(m => $"wanted by a second run: {Path.GetFileName(m.Path)}"));
+        Assert.Equal(0, again.Apply(history, new(history)).Changed);
+        None(number, after.Differences(new(pc)));
 
         Assert.Equal(report.Changed, new Organizer(history).Undo(report.RunId).Changed);
         None(number, before.Differences(new(pc)));

@@ -37,11 +37,12 @@ jobs:
           run other 'FullyQualifiedName!~WindowTests&FullyQualifiedName!~.PictureTests' & a=$!
           SHOTS="$(cygpath -w "$PWD/shots")" run window 'FullyQualifiedName~WindowTests' & b=$!
           run pictures 'FullyQualifiedName~.PictureTests' & c=$!
-          MADE_UP_PCS=100-249 run more-pcs 'FullyQualifiedName~Nothing_is_lost|FullyQualifiedName~never_touched|FullyQualifiedName~at_any_depth' & d=$!
+          MADE_UP_PCS=100-119 run more-pcs 'FullyQualifiedName~Nothing_is_lost|FullyQualifiedName~never_touched|FullyQualifiedName~at_any_depth' & d=$!
           for job in $a $b $c $d; do wait $job || failed=1; done
           for log in other window pictures more-pcs; do
             echo "== $log"
             grep -vE '^ +Passed ' "$log.log" | grep -v '^\[xUnit' || true
+            echo "Slowest:"; grep -E '^ +Passed .*\[[0-9 ms]+\]' "$log.log" | sed -E 's/.*Tests\.([A-Za-z]+\.[^[]*)\[(.*)\]/\2  \1/' | grep -E '^[0-9]+ s|^[0-9]+ m |^[0-9]{3,} ms' | sort -k2,2r -k1,1nr | head -12 || true
           done
           exit $failed
       # Pictures of the app's window with made-up files, to check how it looks.

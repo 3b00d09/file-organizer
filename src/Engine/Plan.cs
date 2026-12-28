@@ -47,7 +47,7 @@ public sealed class Plan
 
     /// <summary>
     /// Folders that would receive files but might belong to an app or a project, with the reason. The user must be
-    /// shown these. The key is the path below the chosen folder.
+    /// shown these. The key is the path of the existing folder, below the chosen one.
     /// </summary>
     public IReadOnlyDictionary<string, string> UnsureFolders { get; }
 
@@ -78,7 +78,7 @@ public sealed class Plan
             while (!Directory.Exists(System.IO.Path.Combine(Folder, folder)) && System.IO.Path.GetDirectoryName(folder) is { Length: > 0 } parent) folder = parent;
             if (!Directory.Exists(System.IO.Path.Combine(Folder, folder))) continue;
             var check = FolderCheck.Within(Folder, System.IO.Path.Combine(Folder, folder));
-            if (check.Care != Care.Ordinary) found[target] = check.Reason;
+            if (check.Care != Care.Ordinary) found[folder] = check.Reason;
         }
         return found;
     }
